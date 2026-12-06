@@ -1,0 +1,27 @@
+# Каждые 5 минут забирает таблицу очков с FIRST Event Hub в data/ — запасной источник для сайта,
+# если Apps Script ещё не обновлён (основной — живой запрос через Apps Script, action=leaderboard).
+name: Leaderboard snapshot
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: leaderboard
+  cancel-in-progress: false
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch rankings
+        run: python3 scripts/fetch_leaderboard.py 7f321c17-a633-47a8-8a7b-0cc9033e5fae
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- data; then echo "no changes"; exit 0; fi
+          git config user.name "eightteens-bot"
+          git config user.email "eightteensfll@gmail.com"
+          git add data
+          git commit -m "Leaderboard snapshot"
+          git push

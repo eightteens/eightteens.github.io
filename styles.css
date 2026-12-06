@@ -775,3 +775,23 @@ html.vt-theme::view-transition-new(root){z-index:2}
 .ev-photos figure{margin:0;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--paper)}
 .ev-photos img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
 .ev-photos figcaption{padding:9px 12px;font-size:13px;color:var(--muted)}
+
+/* таблица очков FIRST */
+.lb{margin-top:28px}
+.lb-src{display:inline-flex;align-items:center;gap:6px;margin-left:8px;font:600 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:4px 8px;border-radius:99px;background:var(--alt);vertical-align:middle}
+.lb-src i{width:7px;height:7px;border-radius:50%;background:#9aa}
+.lb-live i{background:var(--ok);animation:lbpulse 1.6s infinite}
+@keyframes lbpulse{0%,100%{opacity:1}50%{opacity:.3}}
+.lb-me{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0}
+.lb-me>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.lb-me>div:first-child{background:var(--sun);color:var(--sun-ink);border-color:transparent}
+.lb-me span{font-size:11px;opacity:.7;text-transform:uppercase}
+.lb-me b{font-size:26px;line-height:1.1}
+.lb-me small{font-size:12px;opacity:.7}
+.lb-t .lb-num{display:block;font-size:11px;font-weight:400}
+.lb-t .lb-high b{font-size:15px}
+.lb-t .lb-p1,.lb-t .lb-p2,.lb-t .lb-p3{font-weight:700}
+.lb-t .lb-p1{color:#c9a000}.lb-t .lb-p2{color:#8a96a3}.lb-t .lb-p3{color:#b06a2c}
+.lb-more{margin-top:10px}
+@media (max-width:640px){.lb-me{grid-template-columns:repeat(2,minmax(0,1fr))}.lb-me>div:first-child{grid-column:1/-1}}
+.lb .allt-scroll{max-height:none}

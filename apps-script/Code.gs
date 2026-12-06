@@ -46,6 +46,7 @@ function ensureSheet_(ss, name, header) {
 /* ---------- HTTP ---------- */
 function doGet(e) {
   const action = (e && e.parameter && e.parameter.action) || 'content';
+  if (action === 'leaderboard') return json_(leaderboard_(e.parameter.id));
   if (action !== 'content') return json_({ ok: false, error: 'unknown' });
   return json_({ ok: true, content: readContent_(), reviews: listReviews_(true) });
 }
@@ -460,4 +461,21 @@ function testGemini() {
   const model = props.getProperty('GEMINI_MODEL') || 'gemini-3.8-flash';
   const res = gemini_(model, key, { contents: [{ role: 'user', parts: [{ text: 'Ответь одним словом: работает?' }] }] });
   Logger.log('HTTP ' + res.getResponseCode() + ': ' + res.getContentText().slice(0, 400));
+}
+
+// Таблица очков FIRST Event Hub: сайт не может читать её напрямую (CORS), поэтому забираем здесь.
+// Кэш 30 секунд — сколько бы людей ни открыли сайт, FIRST получает не больше 2 запросов в минуту.
+function leaderboard_(id) {
+  if (!/^[0-9a-f-]{36}$/.test(String(id || ''))) return { ok: false, error: 'bad_id' };
+  const cache = CacheService.getScriptCache(), key = 'lb_' + id, hit = cache.get(key);
+  if (hit) return JSON.parse(hit);
+  const res = UrlFetchApp.fetch('https://api.eventhub.firstinspires.org/api/leaderboard/' + id + '/rankings', { muteHttpExceptions: true, headers: { Accept: 'application/json' } });
+  if (res.getResponseCode() !== 200) return { ok: false, error: 'first_' + res.getResponseCode() };
+  const rows = (JSON.parse(res.getContentText()).data || []).map(function (d) {
+    const a = d.attributes, nn = String(a.number_name || '').trim(), i = nn.indexOf(' - ');
+    return { rank: a.rank, number: i > 0 ? nn.slice(0, i).trim() : '', name: (i > 0 ? nn.slice(i + 3) : nn).trim(), high: a.high_score, m: [a.match_1_score, a.match_2_score, a.match_3_score] };
+  });
+  const out = { ok: true, leaderboard: id, updated: new Date().toISOString(), rows: rows };
+  cache.put(key, JSON.stringify(out), 30);
+  return out;
 }

@@ -35,12 +35,21 @@ const UI = {
   nothing: loc("No team found.","Команда не найдена.","Команда табылмады."),
   day2: loc("teams on day 2:","команд во 2-й день:","2-күнгі командалар:"),
   day2Note: loc("Day 2 schedule updated by the organizers: 39 teams play matches 2 and 3; teams without day-2 matches show —.","Расписание 2-го дня обновлено организаторами: матчи 2 и 3 играют 39 команд; у кого матчей во 2-й день нет, стоит —.","2-күн кестесін ұйымдастырушылар жаңартты: 2 және 3-матчты 39 команда ойнайды; 2-күнде матчы жоқтарда — тұр."),
+  lb: loc("Robot Game scores","Таблица очков Robot Game","Robot Game ұпай кестесі"),
+  lbLead: loc("Official FIRST leaderboard. Updates by itself as the referees enter scores.","Официальная таблица FIRST. Обновляется сама, как только судьи вносят баллы.","FIRST ресми кестесі. Төрешілер ұпай енгізген сайын өзі жаңарады."),
+  lbRank: loc("Place","Место","Орын"), lbHigh: loc("Best","Лучший","Ең жақсы"), lbNum: loc("No.","Номер","Нөмір"),
+  lbOurs: loc("Our place","Наше место","Біздің орын"), lbOf: loc("of","из","/"), lbPts: loc("points","очков","ұпай"),
+  lbUpd: loc("updated","обновлено","жаңартылды"), lbLive: loc("live","онлайн","тікелей"), lbSnap: loc("snapshot","снимок","көшірме"),
+  lbOpen: loc("Open on FIRST","Открыть на FIRST","FIRST-те ашу"), lbWait: loc("Loading scores…","Загружаем очки…","Ұпайлар жүктелуде…"),
+  lbErr: loc("Could not load the scores. Open the table on FIRST.","Не удалось загрузить очки. Откройте таблицу на сайте FIRST.","Ұпайларды жүктеу мүмкін болмады. Кестені FIRST сайтынан ашыңыз."),
+  lbAll: loc("Show all","Показать все","Барлығын көрсету"), lbLess: loc("Collapse","Свернуть","Жию"),
   up: "Загрузить PDF расписания", replace: "Заменить PDF", remove: "Убрать расписание",
   upNote: "Видно только команде. PDF до 20 МБ, появится у всех сразу после загрузки.",
   uploading: "Загружаем и публикуем…", uploaded: "Готово, расписание опубликовано.", fail: "Не получилось: ", demo: " (превью: сохранено только в этом браузере)"
 };
 const P = { msg: "", busy: false, view: "teams", round: "", q: "" };
 let timer = 0;
+const LB = { data: null, src: "", err: false, all: false, timer: 0, id: "" };
 
 function current(){
   const D = ET.D(), id = new URLSearchParams(location.search).get("id");
@@ -91,6 +100,7 @@ function paint(){
       ${ET.admin() ? `<div class="adm-box rv"><div><b>${sch ? UI.replace : UI.up}</b><p class="small">${UI.upNote}</p>${P.msg ? `<p class="small adm-msg">${esc(P.msg)}</p>` : ""}</div>
         <span class="adm-actions"><span class="btn btn-sun filebtn">${P.busy ? UI.uploading : (sch ? UI.replace : UI.up)}<input type="file" accept="application/pdf" data-ev-upload ${P.busy ? "disabled" : ""}></span>${sch ? `<button class="btn btn-ghost" data-ev-remove>${UI.remove}</button>` : ""}</span></div>` : ""}
       ${mineHtml(ev)}
+      ${lbHtml(ev)}
       ${sch ? `<div class="pdfbox rv"><div class="pdfbar"><span class="mono">${esc(sch.name || "schedule.pdf")}</span><a class="btn btn-ghost btn-sm" href="${esc(sch.view || sch.url)}" target="_blank" rel="noopener">${esc(t(UI.open))} ↗</a></div><iframe src="${esc(sch.url)}" title="${esc(t(UI.sched))}" loading="lazy" allow="fullscreen"></iframe></div>`
         : `<div class="empty-card rv"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="6" width="28" height="36" rx="4"/><path d="M17 17h14M17 24h14M17 31h8"/></svg><p>${esc(t(UI.none))}</p></div>`}
       ${allHtml(ev)}
@@ -101,6 +111,7 @@ function paint(){
   </main>
   ${ET.footer()}`;
   ET.painted();
+  lbStart(ev, phase);
   if(ev && phase === "soon" && !ev.approx){ tick(ev); timer = setInterval(() => tick(ev), 1000); }
   else if(ev && phase === "now") timer = setInterval(live, 60000);
 }
@@ -174,6 +185,54 @@ document.addEventListener("input", e => {
   if(e.target.id !== "allt-q") return;
   P.q = e.target.value; const { evs, i } = current(); document.getElementById("allt-body").innerHTML = allBody(evs[i]);
 });
+
+/* ---------- таблица очков FIRST Event Hub ----------
+   Источник 1 — Apps Script (action=leaderboard, живой запрос к FIRST с кэшем 30 с).
+   Источник 2 — data/leaderboard-<id>.json, который GitHub Actions обновляет каждые 5 минут.
+   Берём более свежий из доступных; опрос раз в 30 с, пока вкладка открыта и этап не закончился давно. */
+const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9а-яёәіңғүұқөһ]/g, "");
+async function lbFetch(id){
+  const get = u => fetch(u, { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null);
+  const url = window.EIGHTTEENS_SCRIPT_URL;
+  const [live, snap] = await Promise.all([url ? get(url + "?action=leaderboard&id=" + id) : null, get("data/leaderboard-" + id + ".json?t=" + Math.floor(Date.now() / 30000))]);
+  const ok = live && live.ok && live.rows ? live : null, sn = snap && snap.rows ? snap : null;
+  if(ok && (!sn || ok.updated >= sn.updated)) return { d: ok, src: "live" };
+  return sn ? { d: sn, src: "snap" } : null;
+}
+async function lbLoad(){
+  if(document.hidden || !LB.id) return;
+  const r = await lbFetch(LB.id);
+  if(r){ LB.data = r.d; LB.src = r.src; LB.err = false; } else if(!LB.data) LB.err = true;
+  const box = document.getElementById("lb"); if(box){ box.outerHTML = lbInner(); document.getElementById("lb").classList.add("in"); }
+}
+function lbStart(ev, phase){
+  clearInterval(LB.timer);
+  const X = evData(ev); if(!X || !X.leaderboard){ LB.id = ""; return; }
+  if(LB.id !== X.leaderboard.id){ LB.id = X.leaderboard.id; LB.data = null; LB.err = false; }
+  lbLoad();
+  // во время этапа и сутки после — опрашиваем; после — хватает одной загрузки
+  if(phase === "now" || (phase === "done" && Date.now() - ET.eventEnd(ev) < 86400000)) LB.timer = setInterval(lbLoad, 30000);
+}
+document.addEventListener("visibilitychange", () => { if(!document.hidden && LB.timer) lbLoad(); });
+function lbHtml(ev){ const X = evData(ev); return X && X.leaderboard ? lbInner() : ""; }
+function lbInner(){
+  const { evs, i } = current(), X = evData(evs[i]), L = X.leaderboard, D = LB.data;
+  const ours = r => r.number === X.teamNumber || norm(r.name) === norm(X.teamName);
+  const head = `<div class="allt-h"><div><h3>${esc(t(UI.lb))}${D ? ` <span class="lb-src lb-${LB.src}"><i></i>${esc(t(LB.src === "live" ? UI.lbLive : UI.lbSnap))}</span>` : ""}</h3><p class="muted small">${esc(t(UI.lbLead))}${D ? ` · ${esc(t(UI.lbUpd))} ${esc(new Date(D.updated).toLocaleTimeString(S.lang === "en" ? "en-GB" : "ru-RU", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Aqtau" }))}` : ""}</p></div>
+    <a class="btn btn-ghost btn-sm" href="${esc(L.url)}" target="_blank" rel="noopener">${esc(t(UI.lbOpen))} ↗</a></div>`;
+  if(!D) return `<div class="allt lb rv" id="lb">${head}<p class="muted small allt-note">${esc(t(LB.err ? UI.lbErr : UI.lbWait))}</p></div>`;
+  const rows = D.rows, me = rows.find(ours);
+  const sc = v => v ? String(v) : "—";
+  const card = me ? `<div class="lb-me"><div><span class="mono">${esc(t(UI.lbOurs))}</span><b>${me.rank}</b><small>${esc(t(UI.lbOf))} ${rows.length}</small></div>
+    <div><span class="mono">${esc(t(UI.lbHigh))}</span><b>${me.high}</b><small>${esc(t(UI.lbPts))}</small></div>
+    ${me.m.map((v, k) => `<div><span class="mono">${esc(t(UI["m" + (k + 1)]))}</span><b>${sc(v)}</b></div>`).join("")}</div>` : "";
+  const top = LB.all ? rows : rows.filter((r, k) => k < 10 || ours(r));
+  const body = top.map(r => `<tr${ours(r) ? ` class="row-ours"` : ""}><td class="mono lb-rank${r.rank <= 3 ? " lb-p" + r.rank : ""}">${r.rank}</td><th scope="row">${esc(r.name)}<span class="mono muted lb-num">${esc(r.number)}</span></th><td class="mono lb-high"><b>${r.high}</b></td>${r.m.map(v => `<td class="mono${v ? "" : " muted"}">${sc(v)}</td>`).join("")}</tr>`).join("");
+  return `<div class="allt lb rv" id="lb">${head}${card}
+    <div class="allt-scroll"><table class="allt-t lb-t"><thead><tr><th>${esc(t(UI.lbRank))}</th><th>${esc(t(UI.teamCol))}</th><th>${esc(t(UI.lbHigh))}</th><th>${esc(t(UI.m1))}</th><th>${esc(t(UI.m2))}</th><th>${esc(t(UI.m3))}</th></tr></thead><tbody>${body}</tbody></table></div>
+    ${rows.length > 10 ? `<button type="button" class="btn btn-ghost btn-sm lb-more" data-lb-all>${esc(t(LB.all ? UI.lbLess : UI.lbAll))} (${rows.length})</button>` : ""}</div>`;
+}
+document.addEventListener("click", e => { if(e.target.closest && e.target.closest("[data-lb-all]")){ LB.all = !LB.all; const b = document.getElementById("lb"); if(b){ b.outerHTML = lbInner(); document.getElementById("lb").classList.add("in"); } } });
 
 // наши выходы на этапе: текущий подсвечивается, следующий помечен
 function mineHtml(ev){
