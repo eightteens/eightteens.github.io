@@ -33,6 +33,8 @@ const UI = {
   lunch: loc("Lunch 13:00–14:00","Обед 13:00–14:00","Түскі ас 13:00–14:00"),
   pitchNote: loc("Pitch rooms are classrooms of School No. 35: Room 1 — 219, Room 2 — 218, Room 3 — 217, Room 4 — 216, Room 5 — 215, Room 6 — 214. Session — 40 minutes, day 1.","Комнаты защиты — кабинеты школы № 35: Room 1 — 219, Room 2 — 218, Room 3 — 217, Room 4 — 216, Room 5 — 215, Room 6 — 214. Сессия — 40 минут, 1-й день.","Қорғау бөлмелері — № 35 мектептің кабинеттері: Room 1 — 219, Room 2 — 218, Room 3 — 217, Room 4 — 216, Room 5 — 215, Room 6 — 214. Сессия — 40 минут, 1-күн."),
   nothing: loc("No team found.","Команда не найдена.","Команда табылмады."),
+  day2: loc("teams on day 2:","команд во 2-й день:","2-күнгі командалар:"),
+  day2Note: loc("Day 2 schedule updated by the organizers: 39 teams play matches 2 and 3; teams without day-2 matches show —.","Расписание 2-го дня обновлено организаторами: матчи 2 и 3 играют 39 команд; у кого матчей во 2-й день нет, стоит —.","2-күн кестесін ұйымдастырушылар жаңартты: 2 және 3-матчты 39 команда ойнайды; 2-күнде матчы жоқтарда — тұр."),
   up: "Загрузить PDF расписания", replace: "Заменить PDF", remove: "Убрать расписание",
   upNote: "Видно только команде. PDF до 20 МБ, появится у всех сразу после загрузки.",
   uploading: "Загружаем и публикуем…", uploaded: "Готово, расписание опубликовано.", fail: "Не получилось: ", demo: " (превью: сохранено только в этом браузере)"
@@ -137,7 +139,7 @@ function allHtml(ev){
       <div class="allt-tools"><div class="seg-s" role="group">${tab("teams", UI.vTeams)}${tab("matches", UI.vMatches)}${tab("pitch", UI.vPitch)}</div>
       ${P.view === "teams" ? `<input type="search" id="allt-q" placeholder="${esc(t(UI.find))}" value="${esc(P.q)}" autocomplete="off">` : ""}
       ${P.view === "matches" ? `<div class="seg-s" role="group">${ROUNDS.map(r => `<button type="button" data-allr="${r}" aria-pressed="${P.round === r}">${esc(t(UI[r]))}</button>`).join("")}</div>` : ""}</div></div>
-    ${P.view === "pitch" ? `<p class="small muted allt-note">${esc(t(UI.pitchNote))}</p>` : P.view === "matches" ? `<p class="small muted allt-note">${esc(t(UI.roundFull[P.round]))} · ${esc(t(UI.lunch))}</p>` : ""}
+    ${P.view === "pitch" ? `<p class="small muted allt-note">${esc(t(UI.pitchNote))}</p>` : P.view === "matches" ? `<p class="small muted allt-note">${esc(t(UI.roundFull[P.round]))} · ${esc(t(UI.lunch))}${X.day2Teams && (P.round === "m2" || P.round === "m3") ? ` · ${esc(t(UI.day2))} ${X.day2Teams}` : ""}</p>` : X.day2Teams ? `<p class="small muted allt-note">${esc(t(UI.day2Note))}</p>` : ""}
     <div class="allt-scroll"><table class="allt-t"><thead>${allHead(X)}</thead><tbody id="allt-body">${allBody(ev)}</tbody></table></div>
   </div>`;
 }

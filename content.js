@@ -141,8 +141,8 @@ window.SITE_DEFAULT = {
           { date: "2026-12-05", from: "11:20", to: "11:30", what: { en: "Practice match", ru: "Тренировочный матч", kk: "Дайындық матчы" }, where: { en: "Table 3", ru: "Поле 3", kk: "3-алаң" } },
           { date: "2026-12-05", from: "14:10", to: "14:20", what: { en: "Official match 1", ru: "1-й официальный матч", kk: "1-ресми матч" }, where: { en: "Table 4", ru: "Поле 4", kk: "4-алаң" } },
           { date: "2026-12-05", from: "16:00", to: "16:40", what: { en: "Judging: innovation project", ru: "Судейство: защита проекта", kk: "Төрешілер: жоба қорғау" }, where: { en: "Room 2 · classroom 218", ru: "Комната 2 · каб. 218", kk: "2-бөлме · 218 каб." } },
-          { date: "2026-12-06", from: "11:50", to: "12:00", what: { en: "Official match 2", ru: "2-й официальный матч", kk: "2-ресми матч" }, where: { en: "Table 2", ru: "Поле 2", kk: "2-алаң" } },
-          { date: "2026-12-06", from: "14:40", to: "14:50", what: { en: "Official match 3", ru: "3-й официальный матч", kk: "3-ресми матч" }, where: { en: "Table 1", ru: "Поле 1", kk: "1-алаң" } },
+          { date: "2026-12-06", from: "11:40", to: "11:50", what: { en: "Official match 2", ru: "2-й официальный матч", kk: "2-ресми матч" }, where: { en: "Table 2", ru: "Поле 2", kk: "2-алаң" } },
+          { date: "2026-12-06", from: "14:30", to: "14:40", what: { en: "Official match 3", ru: "3-й официальный матч", kk: "3-ресми матч" }, where: { en: "Table 1", ru: "Поле 1", kk: "1-алаң" } },
           { date: "2026-12-06", from: "17:00", to: "", what: { en: "Awards and closing ceremony", ru: "Награждение и закрытие", kk: "Марапаттау және жабылу" }, where: { en: "", ru: "", kk: "" } }
         ] } },
       { id: "batys", date: "2027-01-16", end: "2027-01-17", time: "09:00", name: { en: "Batys Qualifier", ru: "Квалификация Batys", kk: "Batys іріктеуі" }, place: { en: "Aktobe", ru: "Актобе", kk: "Ақтөбе" }, result: { en: "", ru: "", kk: "" }, schedule: null },
@@ -238,7 +238,7 @@ window.SITE_AFTER_MERGE = function(out){
     if(!d) return;
     if(!e.id) e.id = d.id;
     if(!(e.schedule && e.schedule.url) && d.schedule) e.schedule = d.schedule;
-    if(!e.mine && d.mine) e.mine = d.mine;
+    if(d.mine) e.mine = d.mine; // наши выходы ведутся только здесь, в редакторе их нет
     if(!(e.photos && e.photos.length) && d.photos) e.photos = d.photos;
   });
   return out;
