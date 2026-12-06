@@ -48,7 +48,7 @@ const loc = (en, ru, kk) => ({ en, ru, kk: kk ?? ru });
 
 /* ================= UI strings ================= */
 const UI = {
-  nav: { about: loc("About","О нас","Біз туралы"), team: loc("Team","Команда","Команда"), project: loc("Project","Проект","Жоба"), game: loc("Mini-game","Игра","Ойын"), studio: loc("Route Studio","Route Studio","Route Studio"), robot: loc("Robot","Робот","Робот"), season: loc("Season","Сезон","Маусым"), gallery: loc("Gallery","Галерея","Галерея"), shop: loc("Shop","Магазин","Дүкен"), first: loc("FIRST","FIRST","FIRST"), faq: loc("FAQ","Вопросы","Сұрақтар"), reviews: loc("Feedback","Отзывы","Пікірлер"), contact: loc("Contact","Контакты","Байланыс") },
+  nav: { about: loc("About","О нас","Біз туралы"), team: loc("Team","Команда","Команда"), project: loc("Project","Проект","Жоба"), game: loc("Mini-game","Игра","Ойын"), studio: loc("Route Studio","Route Studio","Route Studio"), guide: loc("All about FLL","Всё о FLL","FLL туралы"), robot: loc("Robot","Робот","Робот"), season: loc("Season","Сезон","Маусым"), gallery: loc("Gallery","Галерея","Галерея"), shop: loc("Shop","Магазин","Дүкен"), first: loc("FIRST","FIRST","FIRST"), faq: loc("FAQ","Вопросы","Сұрақтар"), reviews: loc("Feedback","Отзывы","Пікірлер"), contact: loc("Contact","Контакты","Байланыс") },
   writeUs: loc("Write to us","Написать нам","Бізге жазу"),
   heroCta: loc("Our project","Наш проект","Біздің жоба"),
   playGame: loc("Play the mini-game","Сыграть в мини-игру","Шағын ойынды ойнау"),
@@ -255,7 +255,8 @@ function contactsHtml(big){
   if(b.email) out.push(`<button type="button" class="mailpill" data-copymail="${esc(b.email)}">${ICONS.mail}<span class="cl">Email</span><span class="ch">${esc(b.email)}</span><span class="tip">${esc(t(UI.copy))}</span></button>`);
   return `<div class="contacts${big ? " big" : ""}">${out.join("")}</div>`;
 }
-const navItems = () => ["about","team","project","game","studio","robot","season","shop","gallery","first","faq","contact"];
+const navItems = () => ["about","team","project","game","studio","guide","robot","season","shop","gallery","first","faq","contact"];
+const navHref = k => k === "guide" ? "fll.html" : "#" + k;
 // заголовок раздела: номер листа, метка и заголовок слева, пояснение справа
 let secN = 0;
 const secHead = (id, title, lead) => `<header class="sh"><div class="sh-l"><span class="sh-n mono">${String(++secN).padStart(2,"0")}</span><span class="sh-k mono">${esc(t(UI.nav[id]) || id)}</span><h2>${esc(title)}</h2></div>${lead ? `<p class="sh-r">${lead}</p>` : ""}</header>`;
@@ -376,7 +377,7 @@ function studioHtml(){
     </div><div class="wrap wrap-wide">
     <div class="win" data-cursor="drag">${winBar("route-studio")}<div class="win-body studio-frame"><iframe src="${esc(R.url)}" title="Route Studio" loading="lazy"></iframe><a class="studio-mobile btn btn-sun" href="${esc(R.url)}">${esc(t(UI.openStudio))} →</a></div></div>
     </div><div class="wrap">
-    <div class="big-cta"><a class="btn btn-line btn-xl" href="${esc(R.url)}" target="_blank" rel="noopener">${esc(t(UI.openStudio))} ↗</a></div>
+    <div class="big-cta"><a class="btn btn-line btn-xl" href="${esc(R.url)}" target="_blank" rel="noopener">${esc(t(UI.openStudio))} ↗</a> <a class="btn btn-sun btn-xl" href="fll.html#missions">${esc(t(UI.nav.guide))} →</a></div>
   </div></section>`;
 }
 function robotHtml(){
@@ -421,7 +422,7 @@ function firstHtml(){
   return `<section class="band deep" id="first"><div class="wrap">
     ${secHead("first", t(f.title), esc(t(f.lead)))}
     <div class="first-grid">${(f.items || []).map(it => `<article class="first-card${it.current ? " cur" : ""}"><span class="mono fc-code">${esc(it.code)}</span><h3>${esc(t(it.name))}</h3><p>${esc(t(it.text))}</p><span class="fc-st${it.current ? " here" : ""}">${esc(t(it.current ? UI.youHere : UI.inDev))}</span></article>`).join("")}</div>
-    <div class="first-cta">${f.url ? `<a class="btn btn-sun" href="${esc(f.url)}" target="_blank" rel="noopener">${esc(t(UI.firstSite))} ↗</a>` : `<span class="btn btn-line is-off" aria-disabled="true">${esc(t(UI.firstSite))} · ${esc(t(UI.soonSite))}</span>`}</div>
+    <div class="first-cta"><a class="btn btn-sun" href="fll.html">${esc(t(UI.nav.guide))} →</a> ${f.url ? `<a class="btn btn-sun" href="${esc(f.url)}" target="_blank" rel="noopener">${esc(t(UI.firstSite))} ↗</a>` : `<span class="btn btn-line is-off" aria-disabled="true">${esc(t(UI.firstSite))} · ${esc(t(UI.soonSite))}</span>`}</div>
   </div></section>`;
 }
 function galleryHtml(){
@@ -495,7 +496,7 @@ function paint(){
   ${S.admin ? `<div class="adminbar"><div class="wrap"><span>Режим редактора${DEMO ? " (превью: изменения сохраняются только в этом браузере)" : " · изменения видите только вы, пока не нажмёте «Опубликовать»"}</span><button class="btn" data-act="open-editor">Редактировать сайт</button></div></div>` : ""}
   <header class="top"><div class="capsule">
     <a class="logo" href="#top"><img class="logo-mark" src="images/logo-mark.svg" alt="" width="36" height="36"><b>${esc(D.brand.name)}</b></a>
-    <nav class="links"><span class="nav-pill" aria-hidden="true"></span>${navItems().slice(0,8).map(k => `<a href="#${k}">${esc(t(UI.nav[k]))}</a>`).join("")}</nav>
+    <nav class="links"><span class="nav-pill" aria-hidden="true"></span>${navItems().slice(0,8).map(k => `<a href="${navHref(k)}">${esc(t(UI.nav[k]))}</a>`).join("")}</nav>
     <div class="tools">
       <div class="lang" role="group" aria-label="Language">${["en","ru","kk"].map(l => `<button data-lang="${l}" aria-pressed="${S.lang === l}">${l === "kk" ? "KZ" : l.toUpperCase()}</button>`).join("")}</div>
       <button class="iconbtn" data-act="theme" aria-label="${esc(t(UI.theme))}">${dark ? ICONS.sun : ICONS.moon}</button>
@@ -513,12 +514,12 @@ function paint(){
     <div class="foot-word" aria-hidden="true">${esc(D.brand.name)}</div>
     <div class="foot-cols">
       <div><img class="foot-seal" src="images/logo.svg" alt="${esc(D.brand.name)}" width="72" height="72" loading="lazy"><b>${esc(D.brand.name)}</b>${D.brand.number && D.brand.number !== "#00000" ? ` <span class="mono">${esc(D.brand.number)}</span>` : ""}<p>${esc(t(D.footer.line1))}<br>${esc(t(D.footer.line2))}</p></div>
-      <nav>${navItems().map(k => `<a href="#${k}">${esc(t(UI.nav[k]))}</a>`).join("")}</nav>
+      <nav>${navItems().map(k => `<a href="${navHref(k)}">${esc(t(UI.nav[k]))}</a>`).join("")}</nav>
       <div>${contactsHtml(false)}</div>
     </div>
     <p class="small foot-b">© ${new Date().getFullYear()} ${esc(D.brand.name)} · ${S.admin ? `<button type="button" class="linkbtn" data-act="logout">${esc(t(UI.logout))}</button>` : `<button type="button" class="linkbtn" data-act="login">${esc(t(UI.orgLogin))}</button>`}</p>
   </div></footer>
-  ${S.menu ? `<div class="mnav" data-act="menu-close"><nav>${navItems().map(k => `<a href="#${k}" data-act="menu-close">${esc(t(UI.nav[k]))}</a>`).join("")}</nav></div>` : ""}`;
+  ${S.menu ? `<div class="mnav" data-act="menu-close"><nav>${navItems().map(k => `<a href="${navHref(k)}" data-act="menu-close">${esc(t(UI.nav[k]))}</a>`).join("")}</nav></div>` : ""}`;
   if(S.editorOpen && !$("#drawer")) renderEditor();
   applyReveal(); countUp(); onScroll();
   document.dispatchEvent(new CustomEvent("et:paint"));
