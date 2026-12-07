@@ -4,7 +4,7 @@ import json, sys, urllib.request, datetime, os
 
 for lb in sys.argv[1:]:
     url = f"https://api.eventhub.firstinspires.org/api/leaderboard/{lb}/rankings"
-    req = urllib.request.Request(url, headers={"User-Agent": "EightTeens site (github.com/BulatbekDanial/eightteens-fll)", "Accept": "application/json"})
+    req = urllib.request.Request(url, headers={"User-Agent": "EightTeens site (github.com/eightteens/eightteens.github.io)", "Accept": "application/json"})
     data = json.load(urllib.request.urlopen(req, timeout=30))
     rows = []
     for d in data.get("data", []):

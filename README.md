@@ -1,6 +1,6 @@
 # Сайт команды EightTeens (FLL Challenge 2026–2027)
 
-Сайт: https://bulatbekdanial.github.io/eightteens-fll/
+Сайт: https://eightteens.github.io/
 
 Статический сайт для GitHub Pages + бэкенд на Google Apps Script (формы, отзывы, редактор, фото).
 
