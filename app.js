@@ -48,7 +48,7 @@ const loc = (en, ru, kk) => ({ en, ru, kk: kk ?? ru });
 
 /* ================= UI strings ================= */
 const UI = {
-  nav: { about: loc("About","О нас","Біз туралы"), team: loc("Team","Команда","Команда"), project: loc("Project","Проект","Жоба"), game: loc("Mini-game","Игра","Ойын"), studio: loc("Route Studio","Route Studio","Route Studio"), guide: loc("All about FLL","Всё о FLL","FLL туралы"), robot: loc("Robot","Робот","Робот"), season: loc("Season","Сезон","Маусым"), gallery: loc("Gallery","Галерея","Галерея"), shop: loc("Shop","Магазин","Дүкен"), first: loc("FIRST","FIRST","FIRST"), faq: loc("FAQ","Вопросы","Сұрақтар"), reviews: loc("Feedback","Отзывы","Пікірлер"), contact: loc("Contact","Контакты","Байланыс") },
+  nav: { about: loc("About","О нас","Біз туралы"), team: loc("Team","Команда","Команда"), project: loc("Project","Проект","Жоба"), game: loc("Mini-game","Игра","Ойын"), studio: loc("Route Studio","Route Studio","Route Studio"), guide: loc("All about FLL","Всё о FLL","FLL туралы"), kit: loc("Team kit","Форма","Форма"), robot: loc("Robot","Робот","Робот"), season: loc("Season","Сезон","Маусым"), gallery: loc("Gallery","Галерея","Галерея"), shop: loc("Shop","Магазин","Дүкен"), first: loc("FIRST","FIRST","FIRST"), faq: loc("FAQ","Вопросы","Сұрақтар"), reviews: loc("Feedback","Отзывы","Пікірлер"), contact: loc("Contact","Контакты","Байланыс") },
   writeUs: loc("Write to us","Написать нам","Бізге жазу"),
   heroCta: loc("Our project","Наш проект","Біздің жоба"),
   playGame: loc("Play the mini-game","Сыграть в мини-игру","Шағын ойынды ойнау"),
@@ -255,7 +255,7 @@ function contactsHtml(big){
   if(b.email) out.push(`<button type="button" class="mailpill" data-copymail="${esc(b.email)}">${ICONS.mail}<span class="cl">Email</span><span class="ch">${esc(b.email)}</span><span class="tip">${esc(t(UI.copy))}</span></button>`);
   return `<div class="contacts${big ? " big" : ""}">${out.join("")}</div>`;
 }
-const navItems = () => ["about","team","project","game","studio","guide","robot","season","shop","gallery","first","faq","contact"];
+const navItems = () => ["about","team","project","game","studio","guide","robot","season","kit","shop","gallery","first","faq","contact"];
 const navHref = k => k === "guide" ? "fll.html" : "#" + k;
 // заголовок раздела: номер листа, метка и заголовок слева, пояснение справа
 let secN = 0;
@@ -342,6 +342,14 @@ function teamHtml(){
     ${secHead("team", t(D.team.title), esc(t(D.team.lead)))}
     <div class="seg" role="group"><span class="seg-pill" aria-hidden="true"></span><button data-filter="all" aria-pressed="${S.filter === "all"}">${esc(t(UI.all))}</button>${used.map(g => `<button data-filter="${esc(g.id)}" aria-pressed="${S.filter === g.id}">${esc(t(g.name))}</button>`).join("")}</div>
     <div class="badges">${badgesHtml()}</div>
+  </div></section>`;
+}
+function kitHtml(){
+  const L = (en, ru, kk) => esc(t(loc(en, ru, kk)));
+  return `<section class="band" id="kit"><div class="wrap">
+    ${secHead("kit", t(loc("Our kit in 3D","Наша форма в 3D","Біздің форма 3D")), L("T-shirt, long sleeve and sweatshirt. Pick a teammate or type your own surname, role and number — the print updates on the model.","Футболка, лонгслив и свитшот. Выберите участника или впишите свою фамилию, роль и номер — принт сразу обновится на модели.","Футболка, лонгслив және свитшот. Қатысушыны таңдаңыз немесе тегіңізді, рөліңізді, нөміріңізді жазыңыз — принт модельде бірден жаңарады."))}
+    <div class="win" data-cursor="drag">${winBar("eightteens-kit")}<div class="win-body kit-frame"><iframe src="uniform/index.html" title="EightTeens kit 3D" loading="lazy"></iframe></div></div>
+    <div class="big-cta"><a class="btn btn-sun btn-xl" href="uniform/index.html" target="_blank" rel="noopener">${L("Open full screen","Открыть на весь экран","Толық экранда ашу")} ↗</a></div>
   </div></section>`;
 }
 function projectHtml(){
@@ -508,7 +516,7 @@ function paint(){
   <main id="main"><span id="top"></span>
   ${heroHtml()}
   ${tickerHtml()}
-  ${aboutHtml()}${teamHtml()}${projectHtml()}${gameHtml()}${studioHtml()}${robotHtml()}${seasonHtml()}${shopHtml()}${galleryHtml()}${firstHtml()}${faqHtml()}${reviewsHtml()}${contactHtml()}
+  ${aboutHtml()}${teamHtml()}${projectHtml()}${gameHtml()}${studioHtml()}${robotHtml()}${kitHtml()}${seasonHtml()}${shopHtml()}${galleryHtml()}${firstHtml()}${faqHtml()}${reviewsHtml()}${contactHtml()}
   </main>
   <footer class="foot"><div class="wrap">
     <div class="foot-word" aria-hidden="true">${esc(D.brand.name)}</div>
