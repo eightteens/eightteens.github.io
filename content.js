@@ -95,7 +95,7 @@ window.SITE_DEFAULT = {
     url: "aquajenix/game.html",
     robotUrl: "aquajenix/robot.html",
     cta: { en: "Open the full 3D model, parts and documentation", ru: "Открыть полную 3D-модель, детали и документацию", kk: "Толық 3D модельді, бөлшектер мен құжаттаманы ашу" },
-    note: { en: "The game and the robot page are in Russian.", ru: "", kk: "Ойын мен робот беті орыс тілінде." }
+    note: { en: "", ru: "", kk: "" }
   },
   studio: {
     title: { en: "Route Studio — our robot software", ru: "Route Studio — наша программа для робота", kk: "Route Studio — роботқа арналған бағдарламамыз" },
@@ -133,7 +133,7 @@ window.SITE_DEFAULT = {
     note: { en: "Dates are local (Aktau, UTC+5).", ru: "Даты по местному времени (Актау, UTC+5).", kk: "Күндер жергілікті уақыт бойынша (Ақтау, UTC+5)." },
     events: [
       { id: "scrimmage", date: "2026-10-16", end: "", time: "10:00", name: { en: "Mangystau Scrimmage", ru: "Скримидж Мангистау", kk: "Маңғыстау скримиджі" }, place: { en: "Aktau", ru: "Актау", kk: "Ақтау" }, result: { en: "", ru: "", kk: "" }, schedule: null },
-      { id: "regional", date: "2026-12-05", end: "2026-12-06", time: "09:00", name: { en: "Mangystau Regional", ru: "Региональный этап Мангистау", kk: "Маңғыстау облыстық кезеңі" }, place: { en: "Aktau", ru: "Актау", kk: "Ақтау" }, result: { en: "", ru: "", kk: "" }, schedule: { url: "docs/mangystau-regional-2026.pdf", name: "Mangystau FIRST Regional 2026 — расписание.pdf" },
+      { id: "regional", date: "2026-12-05", end: "2026-12-06", time: "09:00", name: { en: "Mangystau Regional", ru: "Региональный этап Мангистау", kk: "Маңғыстау облыстық кезеңі" }, place: { en: "Aktau", ru: "Актау", kk: "Ақтау" }, result: { en: "", ru: "", kk: "" }, schedule: { url: "docs/mangystau-regional-2026.pdf", name: "Mangystau-FIRST-Regional-2026.pdf" },
         photos: [{ src: "images/regional-2026-opening.jpg", caption: { en: "Opening ceremony", ru: "Открытие этапа", kk: "Ашылу салтанаты" } }, { src: "images/aquajenix-product.jpg", caption: { en: "Our product: dried Hydrogenix gel in portions", ru: "Наш продукт: высушенный гель Hydrogenix в порциях", kk: "Біздің өнім: порциядағы кептірілген Hydrogenix гелі" } }],
         mine: { pit: "6", team: "8Teens", items: [
           { date: "2026-12-05", from: "09:00", to: "10:00", what: { en: "Registration and pit setup · pit 6", ru: "Регистрация и подготовка пита · пит №6", kk: "Тіркеу және питті дайындау · №6 пит" }, where: { en: "", ru: "", kk: "" } },
@@ -232,6 +232,8 @@ window.SITE_MIGRATE = function(c){
 
 // расписание и наши выходы этапов, заданные здесь, не теряются, если в сохранённых через редактор данных их ещё нет
 window.SITE_AFTER_MERGE = function(out){
+  // игра и страница робота теперь переведены — старая пометка «только на русском» не нужна
+  if(out.game && out.game.note && /in Russian/.test(out.game.note.en || "")) out.game.note = { en: "", ru: "", kk: "" };
   const defs = (window.SITE_DEFAULT.season && window.SITE_DEFAULT.season.events) || [];
   ((out.season && out.season.events) || []).forEach((e, i) => {
     const d = defs.find(x => x.id && x.id === e.id) || (!e.id && defs[i] && defs[i].date === e.date ? defs[i] : null);

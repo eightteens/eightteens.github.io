@@ -263,7 +263,7 @@ const secHead = (id, title, lead) => `<header class="sh"><div class="sh-l"><span
 
 /* технический рисунок Aquajenix: вид сбоку с размерами, линии прорисовываются при загрузке (масштаб 2 px = 1 мм) */
 function drawingSVG(){
-  return `<svg class="draw" viewBox="0 0 560 360" role="img" aria-label="Aquajenix: робот с дозатором гидрогеля, вид сбоку" style="--el:${el()}">
+  return `<svg class="draw" viewBox="0 0 560 360" role="img" aria-label="${esc(t(loc("Aquajenix: hydrogel dispensing robot, side view","Aquajenix: робот с дозатором гидрогеля, вид сбоку","Aquajenix: гидрогель мөлшерлегіші бар робот, бүйірден көрініс")))}" style="--el:${el()}">
     <defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="currentColor"/></marker></defs>
     <g class="ln water"><path d="M20 290H262c4 0 6 12 18 12s14-12 18-12H545"/></g>
     <g class="ln hull">
@@ -286,15 +286,15 @@ function drawingSVG(){
       <path d="M506 290V128" marker-start="url(#ar)" marker-end="url(#ar)"/><path d="M352 128h162M460 290h54" class="thin"/>
     </g>
     <g class="lbl mono">
-      <text x="280" y="350" text-anchor="middle">170 мм</text>
+      <text x="280" y="350" text-anchor="middle">170 ${esc(t(loc("mm","мм","мм")))}</text>
       <text x="520" y="209" transform="rotate(90 520 209)" text-anchor="middle">81</text>
       <text x="220" y="316" text-anchor="middle">⌀65</text>
-      <text x="280" y="120" text-anchor="middle">КОНТЕЙНЕР</text>
+      <text x="280" y="120" text-anchor="middle">${esc(t(loc("CONTAINER","КОНТЕЙНЕР","КОНТЕЙНЕР")))}</text>
       <text x="180" y="164" text-anchor="middle">ESP32</text>
       <text x="173" y="222" text-anchor="middle" class="sm">SG90</text>
-      <text x="400" y="243" text-anchor="middle" class="sm">БАТАРЕЯ</text>
-      <text x="282" y="272" text-anchor="middle" class="sm">1 ПОРЦИЯ</text>
-      <text x="392" y="268" class="sm">НАУА</text>
+      <text x="400" y="243" text-anchor="middle" class="sm">${esc(t(loc("BATTERY","БАТАРЕЯ","БАТАРЕЯ")))}</text>
+      <text x="282" y="272" text-anchor="middle" class="sm">${esc(t(loc("1 DOSE","1 ПОРЦИЯ","1 ҮЛЕС")))}</text>
+      <text x="392" y="268" class="sm">${esc(t(loc("CHUTE","НАУА","НАУА")))}</text>
       
     </g>
     <g class="stamp mono"><rect x="20" y="20" width="148" height="44"/><path d="M20 38h148M98 20v18"/><text x="26" y="33">AQUAJENIX</text><text x="104" y="33">v1</text><text x="26" y="55">EightTeens · 2:1</text></g>
@@ -345,11 +345,21 @@ function teamHtml(){
     <div class="badges">${badgesHtml()}</div>
   </div></section>`;
 }
+// Тяжёлые 3D-окна (игра, Route Studio, робот, форма) работают в том же потоке, что и страница,
+// поэтому до клика показываем картинку-заставку: страница прокручивается плавно и на телефоне.
+const withLang = u => u + (u.includes("?") ? "&" : "?") + "lang=" + S.lang;
+const embed = (src, title, poster, label) => `<div class="emb" data-src="${esc(withLang(src))}" data-title="${esc(title)}">${poster ? `<img src="${esc(poster)}" alt="" loading="lazy" decoding="async">` : ""}<button type="button" class="btn btn-sun emb-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>${esc(label)}</button></div>`;
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest(".emb-go"); if(!b) return;
+  const box = b.closest(".emb"), f = document.createElement("iframe");
+  f.src = box.dataset.src; f.title = box.dataset.title; f.setAttribute("allow", "fullscreen");
+  box.replaceWith(f);
+});
 function kitHtml(){
   const L = (en, ru, kk) => esc(t(loc(en, ru, kk)));
   return `<section class="band" id="kit"><div class="wrap">
     ${secHead("kit", t(loc("Our kit in 3D","Наша форма в 3D","Біздің форма 3D")), L("T-shirt, long sleeve and sweatshirt. Pick a teammate or type your own surname, role and number — the print updates on the model.","Футболка, лонгслив и свитшот. Выберите участника или впишите свою фамилию, роль и номер — принт сразу обновится на модели.","Футболка, лонгслив және свитшот. Қатысушыны таңдаңыз немесе тегіңізді, рөліңізді, нөміріңізді жазыңыз — принт модельде бірден жаңарады."))}
-    <div class="win" data-cursor="drag">${winBar("eightteens-kit")}<div class="win-body kit-frame"><iframe src="uniform/index.html" title="EightTeens kit 3D" loading="lazy"></iframe></div></div>
+    <div class="win" data-cursor="drag">${winBar("eightteens-kit")}<div class="win-body kit-frame">${embed("uniform/index.html", "EightTeens kit 3D", "images/poster-kit.jpg", t(loc("Open 3D kit","Открыть форму в 3D","Форманы 3D-да ашу")))}</div></div>
     <div class="big-cta"><a class="btn btn-sun btn-xl" href="uniform/index.html" target="_blank" rel="noopener">${L("Open full screen","Открыть на весь экран","Толық экранда ашу")} ↗</a></div>
   </div></section>`;
 }
@@ -374,7 +384,7 @@ function gameHtml(){
   const G = D.game; if(!G || !G.url) return "";
   return `<section class="band deep" id="game"><div class="wrap">
     ${secHead("game", t(G.title), esc(t(G.lead)) + (isLoc(G.note) && G.note[S.lang] ? ` <span class="small">${esc(G.note[S.lang])}</span>` : ""))}
-    <div class="win" data-cursor="play">${winBar("aquajenix-game")}<div class="win-body game-frame"><iframe src="${esc(G.url)}" title="${esc(t(G.title))}" loading="lazy"></iframe></div></div>
+    <div class="win" data-cursor="play">${winBar("aquajenix-game")}<div class="win-body game-frame">${embed(G.url, t(G.title), "images/poster-game.jpg", t(loc("Play","Играть","Ойнау")))}</div></div>
     ${G.robotUrl ? `<div class="big-cta"><a class="btn btn-sun btn-xl" href="${esc(G.robotUrl)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg>${esc(t(G.cta))} <span aria-hidden="true">→</span></a></div>` : ""}
   </div></section>`;
 }
@@ -384,7 +394,7 @@ function studioHtml(){
     ${secHead("studio", t(R.title), esc(t(R.lead)))}
     <ul class="feat">${(R.features || []).map((f,k) => `<li><span class="mono feat-n">${String(k+1).padStart(2,"0")}</span><b>${esc(t(f.t))}</b><span>${esc(t(f.d))}</span></li>`).join("")}</ul>
     </div><div class="wrap wrap-wide">
-    <div class="win" data-cursor="drag">${winBar("route-studio")}<div class="win-body studio-frame"><iframe src="${esc(R.url)}" title="Route Studio" loading="lazy"></iframe><a class="studio-mobile btn btn-sun" href="${esc(R.url)}">${esc(t(UI.openStudio))} →</a></div></div>
+    <div class="win" data-cursor="drag">${winBar("route-studio")}<div class="win-body studio-frame">${embed(R.url, "Route Studio", "images/poster-studio.jpg", t(loc("Launch Route Studio","Запустить Route Studio","Route Studio іске қосу")))}<a class="studio-mobile btn btn-sun" href="${esc(R.url)}">${esc(t(UI.openStudio))} →</a></div></div>
     </div><div class="wrap">
     <div class="big-cta"><a class="btn btn-line btn-xl" href="${esc(R.url)}" target="_blank" rel="noopener">${esc(t(UI.openStudio))} ↗</a> <a class="btn btn-sun btn-xl" href="fll.html#missions">${esc(t(UI.nav.guide))} →</a></div>
   </div></section>`;
@@ -394,7 +404,7 @@ function robotHtml(){
   return `<section class="band alt" id="robot"><div class="wrap">
     ${secHead("robot", t(R.title), esc(t(R.lead)))}
     <div class="robot">
-      <div class="robot-pic${R.model3d ? " robot-3d" : ""}">${R.model3d ? `<iframe src="${esc(R.model3d)}" title="3D" loading="lazy"></iframe>` : R.photo ? `<img src="${esc(R.photo)}" alt="${esc(R.name)}" loading="lazy">` : botSVG()}${R.best ? `<div class="best"><b class="mono">${esc(R.best)}</b><span>${esc(t(R.bestLabel))}</span></div>` : ""}</div>
+      <div class="robot-pic${R.model3d ? " robot-3d" : ""}">${R.model3d ? embed(R.model3d, "3D", "images/poster-robot.jpg", t(loc("Rotate in 3D","Покрутить в 3D","3D-да айналдыру"))) : R.photo ? `<img src="${esc(R.photo)}" alt="${esc(R.name)}" loading="lazy">` : botSVG()}${R.best ? `<div class="best"><b class="mono">${esc(R.best)}</b><span>${esc(t(R.bestLabel))}</span></div>` : ""}</div>
       <div><h3 class="rname">${esc(R.name)}</h3>
         <dl class="sheet">${R.specs.map(s => `<div><dt class="mono">${esc(t(s.k))}</dt><dd>${esc(t(s.v))}</dd></div>`).join("")}</dl></div>
     </div>

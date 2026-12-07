@@ -7,6 +7,10 @@
 const { S, esc, t, loc } = ET;
 const F = window.FLL_DATA;
 const MS = F.missions, byId = Object.fromEntries(MS.map(m => [m.id, m]));
+// Тексты страницы написаны по-русски; переводы — в data/fll-i18n.js (ключ — русская строка).
+const L = ru => { if(S.lang === "ru" || ru == null) return ru; const d = (window.FLL_I18N || {})[S.lang]; const v = d && d[ru]; if(!v && window.__Lmiss) window.__Lmiss.add(ru); return v || ru; };
+const upTo = n => S.lang === "kk" ? `${n} ${t(UI.upTo)}` : `${t(UI.upTo)} ${n}`;
+const mName = m => S.lang === "en" ? m.en : L(m.ru);
 const LS = { get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch{ return d; } }, set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch{} } };
 
 const UI = {
@@ -14,7 +18,6 @@ const UI = {
   lead: loc("FIRST LEGO League Challenge BIOGLOW 2026–27 in one place: the field, all 15 missions with videos, a score calculator, a match timer, rules, judging and competition prep.",
             "FIRST LEGO League Challenge BIOGLOW 2026–27 в одном месте: поле, все 15 миссий с видео, калькулятор очков, таймер матча, правила, судейство и подготовка к соревнованию.",
             "FIRST LEGO League Challenge BIOGLOW 2026–27 бір жерде: алаң, 15 миссия видеомен, ұпай калькуляторы, матч таймері, ережелер, бағалау және жарысқа дайындық."),
-  ruNote: loc("Guides on this page are in Russian.","","Бұл беттегі нұсқаулықтар орыс тілінде."),
   nav: { about: loc("What is FLL","Что такое FLL","FLL деген не"), map: loc("Field","Поле","Алаң"), missions: loc("Missions","Миссии","Миссиялар"), calc: loc("Calculator","Калькулятор","Калькулятор"), timer: loc("Timer","Таймер","Таймер"), rules: loc("Rules","Правила","Ережелер"), judging: loc("Judging","Судейство","Бағалау"), prep: loc("Prep","Подготовка","Дайындық"), videos: loc("Videos","Видео","Видео"), res: loc("Resources","Ресурсы","Ресурстар") },
   all: loc("All","Все","Барлығы"), noEq: loc("⊘ no equipment","⊘ без оборудования","⊘ жабдықсыз"), docks: loc("Docks 13–15","Доки 13–15","13–15 доктар"),
   upTo: loc("up to","до","дейін"), pts: loc("pts","очк.","ұп."),
@@ -71,7 +74,7 @@ function itemCtl(sec, it){
   const k = sec.id + "." + it.key, x = CV[k];
   if(it.type === "bool") return `<div class="c-seg" role="group">${[[false, t(UI.no)], [true, it.voids ? "→ 0" : (it.requires ? "+" : "") + it.points]].map(([val, lab]) => `<button type="button" data-cv="${k}" data-val="${val}" aria-pressed="${!!x === val}">${esc(lab)}</button>`).join("")}</div>`;
   if(it.type === "count") return `<div class="c-seg" role="group">${Array.from({ length: it.max + 1 }, (_, n) => `<button type="button" data-cv="${k}" data-val="${n}" aria-pressed="${+x === n}">${n}</button>`).join("")}</div>`;
-  return `<div class="c-seg" role="group">${it.options.map(o => `<button type="button" data-cv="${k}" data-val="${o.value}" aria-pressed="${+x === o.value}">${esc(o.label)}${o.value ? ` · ${o.value}` : ""}</button>`).join("")}</div>`;
+  return `<div class="c-seg" role="group">${it.options.map(o => `<button type="button" data-cv="${k}" data-val="${o.value}" aria-pressed="${+x === o.value}">${esc(L(o.label))}${o.value ? ` · ${o.value}` : ""}</button>`).join("")}</div>`;
 }
 function calcHtml(){
   const hist = LS.get("et_fll_hist", []);
@@ -79,13 +82,13 @@ function calcHtml(){
   return `<div class="calc">
     <div class="calc-list">${SCORING.map(sec => {
       const m = byId[sec.id];
-      return `<div class="calc-sec" id="cs-${sec.id}"><div class="cs-h"><span class="mono cs-id">${esc(sec.id.startsWith("M") ? sec.id : "")}</span><b>${esc(m ? m.ru : sec.title)}</b><span class="cs-pts mono" data-cs="${sec.id}">${secScore(sec, CV)}</span></div>
-        ${sec.items.map(it => `<div class="cs-row"><span>${esc(it.label)}</span>${itemCtl(sec, it)}</div>`).join("")}
-        ${sec.dockBonus ? `<div class="cs-row"><span>Бонус +${sec.dockBonus}: модель стоит на доке, и его главная потребность выполнена</span><div class="c-seg">${F.docks.map(d => `<button type="button" data-cv="M15.dock" data-val="${d.id}" aria-pressed="${CV["M15.dock"] === d.id}">${esc(d.ru)}</button>`).join("")}</div></div>` : ""}
-        ${m && m.noEquipment ? `<p class="cs-ne">⊘ не касаться оборудования</p>` : ""}</div>`;
+      return `<div class="calc-sec" id="cs-${sec.id}"><div class="cs-h"><span class="mono cs-id">${esc(sec.id.startsWith("M") ? sec.id : "")}</span><b>${esc(m ? mName(m) : L(sec.title))}</b><span class="cs-pts mono" data-cs="${sec.id}">${secScore(sec, CV)}</span></div>
+        ${sec.items.map(it => `<div class="cs-row"><span>${esc(L(it.label))}</span>${itemCtl(sec, it)}</div>`).join("")}
+        ${sec.dockBonus ? `<div class="cs-row"><span>${esc(L("Бонус +10: модель стоит на доке, и его главная потребность выполнена"))}</span><div class="c-seg">${F.docks.map(d => `<button type="button" data-cv="M15.dock" data-val="${d.id}" aria-pressed="${CV["M15.dock"] === d.id}">${esc(L(d.ru))}</button>`).join("")}</div></div>` : ""}
+        ${m && m.noEquipment ? `<p class="cs-ne">${esc(L("⊘ не касаться оборудования"))}</p>` : ""}</div>`;
     }).join("")}
-      <div class="calc-sec"><div class="cs-h"><b>Благородный профессионализм (GP)</b><span class="cs-pts mono">${CV.gp}</span></div>
-        <div class="cs-row"><span>Оценка судьи за поведение команды за столом. В сумму очков матча не входит.</span><div class="c-seg">${[[2,"2 · развивается"],[3,"3 · соответствует"],[4,"4 · превосходит"]].map(([v, l]) => `<button type="button" data-cv="gp" data-val="${v}" aria-pressed="${CV.gp === v}">${l}</button>`).join("")}</div></div></div>
+      <div class="calc-sec"><div class="cs-h"><b>${esc(L("Благородный профессионализм (GP)"))}</b><span class="cs-pts mono">${CV.gp}</span></div>
+        <div class="cs-row"><span>${esc(L("Оценка судьи за поведение команды за столом. В сумму очков матча не входит."))}</span><div class="c-seg">${[[2,"2 · развивается"],[3,"3 · соответствует"],[4,"4 · превосходит"]].map(([v, l]) => `<button type="button" data-cv="gp" data-val="${v}" aria-pressed="${CV.gp === v}">${esc(L(l))}</button>`).join("")}</div></div></div>
     </div>
     <aside class="calc-side">
       <div class="calc-total"><span class="mono">${esc(t(UI.total))}</span><b id="calc-total">${total(CV)}</b><small>/ ${MAX}</small><div class="ct-bar"><i id="calc-bar" style="width:${(total(CV) / MAX * 100).toFixed(1)}%"></i></div></div>
@@ -115,7 +118,7 @@ function tmDraw(){
   const box = document.getElementById("tm"); box.classList.toggle("warn", TM.left <= 30000 && TM.left > 0); box.classList.toggle("end", TM.left <= 0); box.classList.toggle("run", TM.running);
   document.getElementById("tm-bar").style.width = (TM.left / 1500).toFixed(2) + "%";
   document.getElementById("tm-go").textContent = t(TM.running ? UI.pause : UI.start);
-  document.getElementById("tm-laps").innerHTML = TM.laps.map((l, i) => `<li><span>${esc(t(UI.run))} ${i + 1}</span><b class="mono">${fmt(150000 - l)}</b><small class="muted mono">${i ? "+" + Math.round((l - TM.laps[i - 1]) / 1000) + " с" : ""}</small></li>`).join("");
+  document.getElementById("tm-laps").innerHTML = TM.laps.map((l, i) => `<li><span>${esc(t(UI.run))} ${i + 1}</span><b class="mono">${fmt(150000 - l)}</b><small class="muted mono">${i ? "+" + Math.round((l - TM.laps[i - 1]) / 1000) + " " + t(UI.sec) : ""}</small></li>`).join("");
 }
 function tmLoop(now){
   if(!TM.running) return;
@@ -166,8 +169,8 @@ let TALK = LS.get(TKEY, null) || EDP.map(([n]) => ({ n, text: "", who: "", sec: 
 const TT = { on: false, t0: 0, raf: 0 };
 function talkHtml(){
   const sum = TALK.reduce((a, s) => a + (+s.sec || 0), 0);
-  return `<div class="talk"><div class="talk-h"><b>Конструктор 5-минутного рассказа о роботе</b><span class="mono ${sum > 300 ? "bad" : "ok"}" id="talk-sum">${fmt(sum * 1000)} / 5:00</span></div>
-    ${TALK.map((s, i) => `<div class="talk-row" data-ti="${i}"><span class="mono tr-n">${i + 1}</span><div class="tr-b"><b>${esc(s.n)}</b><small class="muted">${esc(EDP[i][1])}</small><textarea data-tf="text" rows="2" placeholder="Что говорим">${esc(s.text)}</textarea><div class="tr-f"><input data-tf="who" placeholder="${esc(t(UI.speaker))}" value="${esc(s.who)}"><label><input data-tf="sec" type="number" min="10" max="300" step="5" value="${+s.sec}"> ${esc(t(UI.sec))}</label></div></div></div>`).join("")}
+  return `<div class="talk"><div class="talk-h"><b>${esc(L("Конструктор 5-минутного рассказа о роботе"))}</b><span class="mono ${sum > 300 ? "bad" : "ok"}" id="talk-sum">${fmt(sum * 1000)} / 5:00</span></div>
+    ${TALK.map((s, i) => `<div class="talk-row" data-ti="${i}"><span class="mono tr-n">${i + 1}</span><div class="tr-b"><b>${esc(L(EDP[i][0]))}</b><small class="muted">${esc(L(EDP[i][1]))}</small><textarea data-tf="text" rows="2" placeholder="${esc(L("Что говорим"))}">${esc(s.text)}</textarea><div class="tr-f"><input data-tf="who" placeholder="${esc(t(UI.speaker))}" value="${esc(s.who)}"><label><input data-tf="sec" type="number" min="10" max="300" step="5" value="${+s.sec}"> ${esc(t(UI.sec))}</label></div></div></div>`).join("")}
     <div class="talk-run"><button type="button" class="btn btn-sun btn-sm" data-talk="run">${esc(t(TT.on ? UI.stop : UI.practice))}</button><span class="mono" id="talk-clock">0:00</span><span class="muted small" id="talk-now"></span></div>
     <p class="small muted">${esc(t(UI.saved))}</p></div>`;
 }
@@ -177,7 +180,7 @@ function talkTick(){
   TALK.forEach((s, i) => { if(cur < 0 && el < acc + (+s.sec || 0)) cur = i; acc += +s.sec || 0; });
   document.getElementById("talk-clock").textContent = fmt(el * 1000);
   document.querySelectorAll(".talk-row").forEach((r, i) => r.classList.toggle("now", i === cur));
-  document.getElementById("talk-now").textContent = cur >= 0 ? `${TALK[cur].n}${TALK[cur].who ? " · " + TALK[cur].who : ""}` : "Время вышло";
+  document.getElementById("talk-now").textContent = cur >= 0 ? `${L(EDP[cur][0])}${TALK[cur].who ? " · " + TALK[cur].who : ""}` : L("Время вышло");
   if(el >= 300){ TT.on = false; beep(440, .8); document.querySelector('[data-talk="run"]').textContent = t(UI.practice); return; }
   TT.raf = requestAnimationFrame(talkTick);
 }
@@ -197,12 +200,11 @@ function prepHtml(){
   const done = PK.items.filter(i => i.ok).length;
   return `<div class="prep">
     <div class="prep-col">${ev ? `<div class="next-ev"><span class="mono">${esc(t(UI.nextEv))}</span><b>${esc(t(ev.name))}</b><small>${esc(ET.fmtDate(ev))}${days ? ` · ${days} ${esc(t(UI.daysLeft))}` : ""}</small></div>` : ""}
-      <h3>План подготовки</h3><ol class="plan">${PLAN.map(([w, x], i) => `<li><label><input type="checkbox" data-plan="${i}"${PK.plan[i] ? " checked" : ""}><span class="mono">${esc(w)}</span><span>${esc(x)}</span></label></li>`).join("")}</ol>
-      <h3>За 60 секунд до матча</h3><ul class="dots"><li>Включить хаб, проверить заряд.</li><li>Разложить насадки по порядку заездов, первую — закрепить.</li><li>Поставить робота в зону запуска, выбрать номер программы.</li><li>Стартовать, не держа робота: гироскоп обнуляется на старте.</li><li>Вслух называть номер заезда — второй человек подтверждает.</li></ul>
-      <h3>Если миссия не вышла</h3><ul class="dots"><li>Трогайте робота только в доме — снаружи это минус жетон.</li><li>Заранее решите, какие миссии можно пропустить.</li><li>После матча запишите причину сбоя — у вас ещё два матча.</li></ul>
+      <h3>${esc(L("План подготовки"))}</h3><ol class="plan">${PLAN.map(([w, x], i) => `<li><label><input type="checkbox" data-plan="${i}"${PK.plan[i] ? " checked" : ""}><span class="mono">${esc(L(w))}</span><span>${esc(L(x))}</span></label></li>`).join("")}</ol>
+      <h3>${esc(L("За 60 секунд до матча"))}</h3><ul class="dots"><li>${esc(L("Включить хаб, проверить заряд."))}</li><li>${esc(L("Разложить насадки по порядку заездов, первую — закрепить."))}</li><li>${esc(L("Поставить робота в зону запуска, выбрать номер программы."))}</li><li>${esc(L("Стартовать, не держа робота: гироскоп обнуляется на старте."))}</li><li>${esc(L("Вслух называть номер заезда — второй человек подтверждает."))}</li></ul><h3>${esc(L("Если миссия не вышла"))}</h3><ul class="dots"><li>${esc(L("Трогайте робота только в доме — снаружи это минус жетон."))}</li><li>${esc(L("Заранее решите, какие миссии можно пропустить."))}</li><li>${esc(L("После матча запишите причину сбоя — у вас ещё два матча."))}</li></ul>
     </div>
-    <div class="prep-col"><div class="pack"><div class="pack-h"><h3>Список вещей</h3><span class="mono" id="pack-n">${done} / ${PK.items.length} ${esc(t(UI.packed))}</span></div>
-      <ul class="pack-l">${PK.items.map((it, i) => `<li><label><input type="checkbox" data-pack="${i}"${it.ok ? " checked" : ""}> <span>${esc(it.x)}</span></label><button type="button" class="icon-x" data-packdel="${i}" aria-label="✕">✕</button></li>`).join("")}</ul>
+    <div class="prep-col"><div class="pack"><div class="pack-h"><h3>${esc(L("Список вещей"))}</h3><span class="mono" id="pack-n">${done} / ${PK.items.length} ${esc(t(UI.packed))}</span></div>
+      <ul class="pack-l">${PK.items.map((it, i) => `<li><label><input type="checkbox" data-pack="${i}"${it.ok ? " checked" : ""}> <span>${esc(L(it.x))}</span></label><button type="button" class="icon-x" data-packdel="${i}" aria-label="✕">✕</button></li>`).join("")}</ul>
       <form class="pack-add" data-packadd><input name="x" maxlength="60" placeholder="${esc(t(UI.addItem))}"><button class="btn btn-ghost btn-sm">${esc(t(UI.add))}</button></form>
       <button type="button" class="linkbtn" data-packreset>${esc(t(UI.newList))}</button><p class="small muted">${esc(t(UI.saved))}</p></div></div>
   </div>`;
@@ -220,30 +222,30 @@ const RES = [
 /* ---------- карта и миссии ---------- */
 const mx = x => (x / F.mat.w * 100).toFixed(2), my = y => ((F.mat.h - y) / F.mat.h * 100).toFixed(2);
 function mapHtml(){
-  const dockMarks = F.docks.map(d => `<button type="button" class="fm-pin dock" style="left:${mx(d.x)}%;top:${my(d.y)}%" data-mission="M13" title="Док «${esc(d.ru)}»: модели 13–15">13–15<small>${esc(d.ru)}</small></button>`).join("");
+  const dockMarks = F.docks.map(d => `<button type="button" class="fm-pin dock" style="left:${mx(d.x)}%;top:${my(d.y)}%" data-mission="M13" title="${esc(L(d.ru))}: 13–15">13–15<small>${esc(L(d.ru))}</small></button>`).join("");
   const pins = MS.filter(m => !m.dock).map(m => {
     const p = m.id === "M10" ? { x: 1062, y: 748 } : m.id === "M07" ? { x: m.pos.x + 90, y: m.pos.y - 90 } : m.id === "M09" ? { x: m.pos.x + 90, y: m.pos.y - 90 } : m.pos;
-    return `<button type="button" class="fm-pin${m.noEquipment ? " ne" : ""}" style="left:${mx(p.x)}%;top:${my(p.y)}%" data-mission="${m.id}" title="${esc(m.ru)}">${m.id.slice(1)}</button>`;
+    return `<button type="button" class="fm-pin${m.noEquipment ? " ne" : ""}" style="left:${mx(p.x)}%;top:${my(p.y)}%" data-mission="${m.id}" title="${esc(mName(m))}">${m.id.slice(1)}</button>`;
   }).join("");
   const extra = `<button type="button" class="fm-pin ne" style="left:${mx(757)}%;top:${my(1060)}%" data-mission="M10" title="M10">10</button>`;
-  return `<div class="fmap"><img src="images/bioglow-field.jpg" alt="Поле BIOGLOW" loading="lazy">${pins}${extra}${dockMarks}
-    <span class="fm-zone l">левая зона запуска</span><span class="fm-zone r">правая зона запуска</span></div>
-    <p class="small muted fm-note">Нажмите на номер — откроется разбор миссии. Жёлтые метки ⊘ — модель в конце не должна касаться оборудования. Модели 13–15 ставятся на любой из трёх доков.</p>`;
+  return `<div class="fmap"><img src="images/bioglow-field.jpg" alt="BIOGLOW" loading="lazy">${pins}${extra}${dockMarks}
+    <span class="fm-zone l">${esc(L("левая зона запуска"))}</span><span class="fm-zone r">${esc(L("правая зона запуска"))}</span></div>
+    <p class="small muted fm-note">${esc(L("Нажмите на номер — откроется разбор миссии. Жёлтые метки ⊘ — модель в конце не должна касаться оборудования. Модели 13–15 ставятся на любой из трёх доков."))}</p>`;
 }
 function ptsList(m){
   const sec = SCORING.find(s => s.id === m.id); if(!sec) return "";
-  const p = it => it.type === "count" ? `${it.points} × ${it.max}` : it.type === "choice" ? `${t(UI.upTo)} ${Math.max(...it.options.map(o => o.value))}` : it.voids ? "→ 0" : (it.requires ? "+" : "") + it.points;
-  return `<ul class="m-pts">${sec.items.map(it => `<li><b class="mono">${esc(p(it))}</b><span>${esc(it.label)}</span></li>`).join("")}${sec.dockBonus ? `<li><b class="mono">+${sec.dockBonus}</b><span>Бонус за главную потребность дока: шахта — навес, город — фонарь, ферма — люк</span></li>` : ""}</ul>`;
+  const p = it => it.type === "count" ? `${it.points} × ${it.max}` : it.type === "choice" ? upTo(Math.max(...it.options.map(o => o.value))) : it.voids ? "→ 0" : (it.requires ? "+" : "") + it.points;
+  return `<ul class="m-pts">${sec.items.map(it => `<li><b class="mono">${esc(p(it))}</b><span>${esc(L(it.label))}</span></li>`).join("")}${sec.dockBonus ? `<li><b class="mono">+${sec.dockBonus}</b><span>${esc(L("Бонус за главную потребность дока: шахта — навес, город — фонарь, ферма — люк"))}</span></li>` : ""}</ul>`;
 }
 function missionCard(m){
   const hide = P.filter === "ne" ? !m.noEquipment : P.filter === "dock" ? !m.dock : false;
   return `<article class="m-card${hide ? " hid" : ""}" id="${m.id.toLowerCase()}">
-    <button type="button" class="m-open" data-mission="${m.id}" aria-label="${esc(m.ru)}">
+    <button type="button" class="m-open" data-mission="${m.id}" aria-label="${esc(mName(m))}">
       <span class="m-zoom" style="${zoomStyle(m, 3.2)}"><i></i></span>
       <span class="m-num mono">${m.id.slice(1)}</span>
       <span class="m-tags">${m.noEquipment ? `<em>⊘</em>` : ""}${m.dock ? `<em>13–15</em>` : ""}</span>
     </button>
-    <div class="m-body"><div class="m-top"><h3>${esc(m.ru)}</h3><b class="m-max mono">${esc(t(UI.upTo))} ${m.max}</b></div><p class="muted small">${esc(m.en)}</p>
+    <div class="m-body"><div class="m-top"><h3>${esc(mName(m))}</h3><b class="m-max mono">${esc(upTo(m.max))}</b></div>${S.lang === "en" ? "" : `<p class="muted small">${esc(m.en)}</p>`}
       ${ptsList(m)}
       <div class="m-act"><button type="button" class="btn btn-sun btn-sm" data-mission="${m.id}">${esc(t(UI.howT))}</button>${m.video ? `<button type="button" class="btn btn-ghost btn-sm" data-yt="${m.video}">▶ ${esc(t(UI.video))}</button>` : ""}</div>
     </div></article>`;
@@ -258,22 +260,22 @@ function zoomStyle(m, z){
   return `background-size:${z * 100}% auto;background-position:${px}% ${py}%;--rx:${(50 + off(fx, px)).toFixed(1)}%;--ry:${(50 + off(fy, py)).toFixed(1)}%`;
 }
 function modalHtml(){
-  if(P.ytOpen) return `<div class="m-modal" data-mclose><div class="m-dlg yt" role="dialog" aria-modal="true"><button type="button" class="icon-x m-x" data-mclose>✕</button><div class="yt-wrap"><iframe src="https://www.youtube-nocookie.com/embed/${esc(P.ytOpen)}?autoplay=1&rel=0" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><p class="small muted">Видео-решение команды 6006 Tech Warriors · <a href="${yt(P.ytOpen)}" target="_blank" rel="noopener">YouTube ↗</a></p></div></div>`;
+  if(P.ytOpen) return `<div class="m-modal" data-mclose><div class="m-dlg yt" role="dialog" aria-modal="true"><button type="button" class="icon-x m-x" data-mclose>✕</button><div class="yt-wrap"><iframe src="https://www.youtube-nocookie.com/embed/${esc(P.ytOpen)}?autoplay=1&rel=0" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><p class="small muted">${esc(L("Видео-решение команды 6006 Tech Warriors"))} · <a href="${yt(P.ytOpen)}" target="_blank" rel="noopener">YouTube ↗</a></p></div></div>`;
   const m = P.modal && byId[P.modal]; if(!m) return "";
   const i = MS.indexOf(m), prev = MS[(i + MS.length - 1) % MS.length], next = MS[(i + 1) % MS.length];
   return `<div class="m-modal" data-mclose><div class="m-dlg" role="dialog" aria-modal="true" aria-labelledby="m-t">
     <button type="button" class="icon-x m-x" data-mclose aria-label="✕">✕</button>
     <div class="m-hero" style="${zoomStyle(m, 2.6)}"><i></i><span class="m-num mono">${m.id}</span></div>
     <div class="m-in">
-      <p class="mono m-k">${m.id} · ${esc(t(UI.upTo))} ${m.max} ${esc(t(UI.pts))}${m.bags ? ` · ${esc(t(UI.bags))} ${esc(m.bags)}` : ""}</p>
-      <h2 id="m-t">${esc(m.ru)}</h2><p class="muted">${esc(m.en)}</p>
-      <p>${esc(m.about)}</p>
+      <p class="mono m-k">${m.id} · ${esc(upTo(m.max))} ${esc(t(UI.pts))}${m.bags ? ` · ${esc(t(UI.bags))} ${esc(m.bags)}` : ""}</p>
+      <h2 id="m-t">${esc(mName(m))}</h2>${S.lang === "en" ? "" : `<p class="muted">${esc(m.en)}</p>`}
+      <p>${esc(L(m.about))}</p>
       <h3>${esc(t(UI.rulesT))}</h3>${ptsList(m)}
       ${m.noEquipment ? `<p class="m-warn">${esc(t(UI.noEqNote))}</p>` : ""}${m.dock ? `<p class="m-warn info">${esc(t(UI.dockNote))}</p>` : ""}
-      ${m.judge ? `<p class="small"><b>${esc(t(UI.judgeT))}:</b> ${esc(m.judge)}</p>` : ""}
-      <h3>${esc(t(UI.howT))}</h3><ol class="m-tips">${(m.tips || []).map(x => `<li>${esc(x)}</li>`).join("")}</ol>
+      ${m.judge ? `<p class="small"><b>${esc(t(UI.judgeT))}:</b> ${esc(L(m.judge))}</p>` : ""}
+      <h3>${esc(t(UI.howT))}</h3><ol class="m-tips">${(m.tips || []).map(x => `<li>${esc(L(x))}</li>`).join("")}</ol>
       <div class="m-act">${m.video ? `<button type="button" class="btn btn-sun btn-sm" data-yt="${m.video}">▶ ${esc(t(UI.video))}</button>` : ""}<a class="btn btn-ghost btn-sm" href="route-studio/index.html?mission=${m.id}" target="_blank" rel="noopener">${esc(t(UI.inStudio))} ↗</a><button type="button" class="btn btn-ghost btn-sm" data-tocalc="${m.id}">${esc(t(UI.toCalc))}</button></div>
-      <div class="m-nav"><button type="button" class="linkbtn" data-mission="${prev.id}">← ${prev.id} ${esc(prev.ru)}</button><button type="button" class="linkbtn" data-mission="${next.id}">${next.id} ${esc(next.ru)} →</button></div>
+      <div class="m-nav"><button type="button" class="linkbtn" data-mission="${prev.id}">← ${prev.id} ${esc(mName(prev))}</button><button type="button" class="linkbtn" data-mission="${next.id}">${next.id} ${esc(mName(next))} →</button></div>
     </div></div></div>`;
 }
 function setModal(){
@@ -284,7 +286,7 @@ function setModal(){
 
 /* ---------- страница ---------- */
 function sec(id, title, lead, body, cls){
-  return `<section class="band${cls ? " " + cls : ""}" id="${id}"><div class="wrap"><header class="fl-h rv"><span class="mono">${esc(t(UI.nav[id]))}</span><h2>${esc(title)}</h2>${lead ? `<p class="muted">${lead}</p>` : ""}</header>${body}</div></section>`;
+  return `<section class="band${cls ? " " + cls : ""}" id="${id}"><div class="wrap"><header class="fl-h rv"><span class="mono">${esc(t(UI.nav[id]))}</span><h2>${esc(L(title))}</h2>${lead ? `<p class="muted">${L(lead)}</p>` : ""}</header>${body}</div></section>`;
 }
 function paint(){
   const D = ET.D();
@@ -295,14 +297,14 @@ function paint(){
   <main class="sub fll">
     <section class="band deep sub-hero fl-hero"><div class="wrap">
       <a class="crumb mono" href="index.html">← ${esc(D.brand.name)}</a>
-      <h1>${esc(t(UI.title))}</h1><p class="lead">${esc(t(UI.lead))}</p>${t(UI.ruNote) ? `<p class="small fl-ru">${esc(t(UI.ruNote))}</p>` : ""}
-      <div class="fl-stats"><div><b>2:30</b><span>матч</span></div><div><b>15</b><span>миссий</span></div><div><b>${MAX}</b><span>максимум очков</span></div><div><b>4 × 25%</b><span>области судейства</span></div></div>
+      <h1>${esc(t(UI.title))}</h1><p class="lead">${esc(t(UI.lead))}</p>
+      <div class="fl-stats"><div><b>2:30</b><span>${esc(L("матч"))}</span></div><div><b>15</b><span>${esc(L("миссий"))}</span></div><div><b>${MAX}</b><span>${esc(L("максимум очков"))}</span></div><div><b>4 × 25%</b><span>${esc(L("области судейства"))}</span></div></div>
     </div></section>
-    <nav class="fl-nav" aria-label="Разделы"><div class="wrap">${Object.keys(UI.nav).map(k => `<a href="#${k}">${esc(t(UI.nav[k]))}</a>`).join("")}</div></nav>
+    <nav class="fl-nav" aria-label="${esc(t(UI.title))}"><div class="wrap">${Object.keys(UI.nav).map(k => `<a href="#${k}">${esc(t(UI.nav[k]))}</a>`).join("")}</div></nav>
 
     ${sec("about", "Что такое FIRST LEGO League Challenge", "", `<div class="fl-about rv">
-      <div><p>Командное соревнование для школьников 9–16 лет. За сезон команда строит и программирует робота LEGO SPIKE Prime для миссий на поле и придумывает инновационный проект по теме сезона. Тема 2026–27 — <b>BIOGLOW</b>: биоразнообразие и экосистемы.</p>
-        <p>На соревновании четыре равные части оценки: игра роботов, дизайн робота, инновационный проект и основные ценности.</p></div>
+      <div><p>${L(`Командное соревнование для школьников 9–16 лет. За сезон команда строит и программирует робота LEGO SPIKE Prime для миссий на поле и придумывает инновационный проект по теме сезона. Тема 2026–27 — <b>BIOGLOW</b>: биоразнообразие и экосистемы.`)}</p>
+        <p>${L(`На соревновании четыре равные части оценки: игра роботов, дизайн робота, инновационный проект и основные ценности.`)}</p></div>
       <ol class="fl-season">${evs.map(e => `<li${ET.eventEnd(e) < Date.now() ? ` class="done"` : ""}><span class="mono">${esc(ET.fmtDate(e))}</span><b>${esc(t(e.name))}</b><small class="muted">${esc(t(e.place))}</small></li>`).join("")}</ol>
     </div>`)}
 
@@ -316,20 +318,20 @@ function paint(){
 
     ${sec("timer", "Таймер матча 2:30", "Запускайте вместе с роботом и отмечайте каждое возвращение домой — так видно, сколько длится каждый заезд.", timerHtml(), "deep")}
 
-    ${sec("rules", "Правила коротко", "Своими словами. В спорной ситуации действуют только официальные правила и решение главного судьи.", `<div class="rules">${RULES.map(([n, h, list]) => `<details class="rv"><summary><span class="mono">${n}</span><b>${esc(h)}</b></summary><ul>${list.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>`).join("")}
-      <div class="tokens rv"><b>Жетоны точности</b><p class="small muted">Матч начинается с 6 жетонов. Каждое касание робота вне дома — минус один.</p><table><tr><th>Осталось</th>${TOKENS.map(([n]) => `<td>${n}</td>`).join("")}</tr><tr><th>Очков</th>${TOKENS.map(([, p]) => `<td>${p}</td>`).join("")}</tr></table></div></div>`)}
+    ${sec("rules", "Правила коротко", "Своими словами. В спорной ситуации действуют только официальные правила и решение главного судьи.", `<div class="rules">${RULES.map(([n, h, list]) => `<details class="rv"><summary><span class="mono">${n}</span><b>${esc(L(h))}</b></summary><ul>${list.map(x => `<li>${esc(L(x))}</li>`).join("")}</ul></details>`).join("")}
+      <div class="tokens rv"><b>${esc(L("Жетоны точности"))}</b><p class="small muted">${esc(L("Матч начинается с 6 жетонов. Каждое касание робота вне дома — минус один."))}</p><table><tr><th>${esc(L("Осталось"))}</th>${TOKENS.map(([n]) => `<td>${n}</td>`).join("")}</tr><tr><th>${esc(L("Очков"))}</th>${TOKENS.map(([, p]) => `<td>${p}</td>`).join("")}</tr></table></div></div>`)}
 
     ${sec("judging", "Судейство", "Четыре области по 25%. Судьи ставят уровень 1–4 по рубрикам: 1 — начинающий, 2 — развивающийся, 3 — соответствует, 4 — превосходит (нужно объяснить, почему).", `
-      <div class="jgrid">${JUDGE.map(([ru, en, x]) => `<article class="jcard rv"><span class="mono">25%</span><h3>${esc(ru)}</h3><small class="muted">${esc(en)}</small><p>${esc(x)}</p></article>`).join("")}</div>
-      <p class="small">Пример инновационного проекта — наш <a href="index.html#project">Aquajenix</a>: <a href="aquajenix/robot.html">3D-модель, схемы и документация</a>.</p>
+      <div class="jgrid">${JUDGE.map(([ru, en, x]) => `<article class="jcard rv"><span class="mono">25%</span><h3>${esc(S.lang === "en" ? en : L(ru))}</h3>${S.lang === "en" ? "" : `<small class="muted">${esc(en)}</small>`}<p>${esc(L(x))}</p></article>`).join("")}</div>
+      <p class="small">${L(`Пример инновационного проекта — наш <a href="index.html#project">Aquajenix</a>: <a href="aquajenix/robot.html">3D-модель, схемы и документация</a>.`)}</p>
       ${talkHtml()}`, "alt")}
 
     ${sec("prep", "Подготовка к соревнованию", "", prepHtml())}
 
     ${sec("videos", "Видео и туториалы", "Решения каждой миссии одним роботом SPIKE Prime Advanced Driving Base от команды 6006 Tech Warriors. Смотрите идеи насадок — но собирайте своё.", `
-      <div class="vgrid">${[{ id: F.allVideo, ru: "Обзор: 13 миссий одним роботом", m: "ALL" }].concat(MS.filter(m => m.video && m.video !== F.allVideo).map(m => ({ id: m.video, ru: m.ru, m: m.id }))).map(v => `<button type="button" class="vcard rv" data-yt="${v.id}"><span class="vthumb"><img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" loading="lazy"><i>▶</i></span><span class="mono">${esc(v.m)}</span><b>${esc(v.ru)}</b></button>`).join("")}</div>`, "alt")}
+      <div class="vgrid">${[{ id: F.allVideo, ru: L("Обзор: 13 миссий одним роботом"), m: "ALL" }].concat(MS.filter(m => m.video && m.video !== F.allVideo).map(m => ({ id: m.video, ru: mName(m), m: m.id }))).map(v => `<button type="button" class="vcard rv" data-yt="${v.id}"><span class="vthumb"><img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" loading="lazy"><i>▶</i></span><span class="mono">${esc(v.m)}</span><b>${esc(v.ru)}</b></button>`).join("")}</div>`, "alt")}
 
-    ${sec("res", "Ресурсы", "Официальные документы, расписание и полезные инструменты.", `<div class="rgrid">${RES.map(([h, list]) => `<div class="rcol rv"><h3>${esc(h)}</h3><ul>${list.map(([n, u]) => `<li><a href="${esc(u)}"${/^https?:/.test(u) ? ` target="_blank" rel="noopener"` : ""}>${esc(n)}${/^https?:/.test(u) ? " ↗" : ""}</a></li>`).join("")}</ul></div>`).join("")}</div>`)}
+    ${sec("res", "Ресурсы", "Официальные документы, расписание и полезные инструменты.", `<div class="rgrid">${RES.map(([h, list]) => `<div class="rcol rv"><h3>${esc(L(h))}</h3><ul>${list.map(([n, u]) => `<li><a href="${esc(u)}"${/^https?:/.test(u) ? ` target="_blank" rel="noopener"` : ""}>${esc(L(n))}${/^https?:/.test(u) ? " ↗" : ""}</a></li>`).join("")}</ul></div>`).join("")}</div>`)}
   </main>
   ${ET.footer()}`;
   ET.painted();
@@ -353,7 +355,7 @@ document.addEventListener("click", e => {
     if(a === "reset"){ CV = calcDefaults(); calcRefresh(); }
     if(a === "save"){ const name = (document.getElementById("calc-name").value || "").trim() || `${t(UI.run)} ${LS.get("et_fll_hist", []).length + 1}`; const h = LS.get("et_fll_hist", []); h.unshift({ name, total: total(CV), at: Date.now() }); LS.set("et_fll_hist", h.slice(0, 30)); rerenderCalc(); }
     if(a === "clear"){ LS.set("et_fll_hist", []); rerenderCalc(); }
-    if(a === "copy"){ const lines = SCORING.map(s => `${s.id.startsWith("M") ? s.id + " " + byId[s.id].ru : s.title}: ${secScore(s, CV)}`); const txt = `EightTeens · BIOGLOW · ${total(CV)} / ${MAX}\n` + lines.join("\n"); (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => { b.textContent = t(UI.copied); setTimeout(() => b.textContent = t(UI.copy), 1500); }).catch(() => {}); }
+    if(a === "copy"){ const lines = SCORING.map(s => `${s.id.startsWith("M") ? s.id + " " + mName(byId[s.id]) : L(s.title)}: ${secScore(s, CV)}`); const txt = `EightTeens · BIOGLOW · ${total(CV)} / ${MAX}\n` + lines.join("\n"); (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => { b.textContent = t(UI.copied); setTimeout(() => b.textContent = t(UI.copy), 1500); }).catch(() => {}); }
     return;
   }
   if((b = q("[data-tm]")) && b.tagName === "BUTTON"){ const a = b.dataset.tm; if(a === "go") tmToggle(); if(a === "lap") tmLap(); if(a === "reset") tmReset(); if(a === "full"){ const n = document.getElementById("tm"); if(document.fullscreenElement) document.exitFullscreen(); else if(n.requestFullscreen) n.requestFullscreen(); } return; }

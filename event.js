@@ -246,7 +246,7 @@ function mineHtml(ev){
     return { it, st };
   });
   const day = d => new Date(d + "T12:00:00+05:00").toLocaleDateString(S.lang === "kk" ? "kk-KZ" : S.lang === "en" ? "en-GB" : "ru-RU", { day: "numeric", month: "short", timeZone: "Asia/Aqtau" });
-  return `<div class="mine rv"><div class="mine-h"><b>${esc(t(UI.mine))}</b>${M.pit ? `<span class="mono">${esc(t(UI.pit))} №${esc(M.pit)}</span>` : ""}${M.team ? `<span class="muted">${esc(t(UI.team))} «${esc(M.team)}»</span>` : ""}</div>
+  return `<div class="mine rv"><div class="mine-h"><b>${esc(t(UI.mine))}</b>${M.pit ? `<span class="mono">${esc(t(UI.pit))} ${S.lang === "en" ? "#" : "№"}${esc(M.pit)}</span>` : ""}${M.team ? `<span class="muted">${esc(t(UI.team))} «${esc(M.team)}»</span>` : ""}</div>
     <ol>${rows.map(({ it, st }, k) => `<li class="ms-${st}${k === next ? " ms-next" : ""}"><span class="mono ms-d">${esc(day(it.date))}</span><span class="mono ms-t">${esc(it.from)}${it.to ? "–" + esc(it.to) : ""}</span><b>${esc(t(it.what))}</b><span class="ms-w">${esc(t(it.where))}</span>${st === "now" ? `<em>${esc(t(UI.nowSlot))}</em>` : k === next ? `<em>${esc(t(UI.nextSlot))}</em>` : ""}</li>`).join("")}</ol></div>`;
 }
 

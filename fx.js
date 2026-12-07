@@ -26,15 +26,6 @@ const lerp = (a, b, k) => a + (b - a) * k;
 /* ---------- инерционная прокрутка ---------- */
 const SM = { y: scrollY, target: scrollY, raf: 0, active: false, anim: null, vel: 0 };
 const maxY = () => Math.max(0, document.documentElement.scrollHeight - innerHeight);
-function canScrollInside(el, dy){
-  for(; el && el !== document.body && el !== root; el = el.parentElement){
-    const cs = getComputedStyle(el);
-    if(/(auto|scroll)/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 1){
-      if(dy > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0) return true;
-    }
-  }
-  return false;
-}
 function smLoop(){
   SM.raf = 0;
   const prev = SM.y;
@@ -57,23 +48,9 @@ function smLoop(){
 let tickerEl = null;
 function setVel(v){ if(tickerEl) tickerEl.style.setProperty("--vel", Math.abs(v) < .05 ? "0" : v.toFixed(2)); }
 function smStart(){ SM.active = true; if(!SM.raf) SM.raf = requestAnimationFrame(smLoop); }
-if(fine && !reduced()){
-  root.classList.add("sm-on");
-  addEventListener("wheel", e => {
-    if(e.ctrlKey || e.defaultPrevented) return;
-    if(document.querySelector(".overlay, .lightbox, .mnav, .drawer:hover")) return;
-    let dy = e.deltaY * (e.deltaMode === 1 ? 36 : e.deltaMode === 2 ? innerHeight : 1);
-    if(Math.abs(e.deltaX) > Math.abs(dy)) return;
-    if(canScrollInside(e.target, dy)) return;
-    e.preventDefault();
-    if(!SM.active){ SM.y = SM.target = scrollY; }
-    SM.anim = null;
-    SM.target = clamp(SM.target + dy, 0, maxY());
-    smStart();
-  }, { passive: false });
-  addEventListener("scroll", () => { if(!SM.active){ SM.y = SM.target = scrollY; } }, { passive: true });
-  addEventListener("keydown", () => { if(SM.active && !SM.anim){ SM.active = false; cancelAnimationFrame(SM.raf); SM.raf = 0; } });
-}
+// колесо мыши прокручивает страницу нативно: перехват прокрутки давал задержку и рывки.
+// Если человек сам крутит во время перехода по якорю — отдаём ему прокрутку.
+["wheel", "touchstart", "keydown"].forEach(ev => addEventListener(ev, () => { if(SM.anim){ SM.anim = null; cancelAnimationFrame(SM.raf); SM.raf = 0; SM.active = false; } }, { passive: true }));
 // плавный переход по якорям: сначала разгон, потом торможение
 function scrollToY(y){
   y = clamp(y, 0, maxY());
@@ -204,10 +181,10 @@ function heroNet(){
   hero.prepend(cv);
   NET.cv = cv; NET.ctx = cv.getContext("2d");
   const size = () => {
-    NET.dpr = Math.min(2, devicePixelRatio || 1);
+    NET.dpr = Math.min(fine ? 1.5 : 1, devicePixelRatio || 1);
     NET.w = hero.clientWidth; NET.h = hero.clientHeight;
     cv.width = NET.w * NET.dpr; cv.height = NET.h * NET.dpr;
-    const n = Math.round(clamp(NET.w * NET.h / 16000, 28, 90));
+    const n = Math.round(clamp(NET.w * NET.h / 20000, 20, fine ? 60 : 30));
     NET.pts = Array.from({ length: n }, () => ({ x: Math.random() * NET.w, y: Math.random() * NET.h, vx: (Math.random() - .5) * .25, vy: -.08 - Math.random() * .25, r: .8 + Math.random() * 1.8, b: Math.random() < .18 }));
   };
   size();
