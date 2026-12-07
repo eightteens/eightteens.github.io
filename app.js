@@ -309,6 +309,7 @@ function heroHtml(){
   const cd = nx ? `<div class="tb-c tb-next"><span class="mono tb-k">${esc(t(UI.next))} · ${esc(t(nx.name))}</span><b class="tb-v">${d <= 0 ? esc(t(UI.today)) : nx.approx ? esc(fmtDate(nx)) : esc(t(UI.inDays(d)))}</b></div>` : "";
   return `<section class="hero"${D.hero.bg ? ` style="--hero-img:url('${esc(D.hero.bg)}')"` : ""}>
     <div class="hero-grid" aria-hidden="true"></div>
+    <img class="hero-fox" src="images/fox-white.svg" alt="" aria-hidden="true">
     <div class="wrap hero-in" style="--el:${el()}">
       <div class="hero-text">
         <p class="mono hero-k"><span>${esc(D.brand.name)}</span><span>${esc(t(D.hero.eyebrow))}</span><span>${esc(t(D.brand.city))}</span></p>

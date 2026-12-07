@@ -988,3 +988,5 @@ html.m-lock{overflow:hidden}
 .rcol a:hover{color:var(--blue);border-color:var(--blue)}
 .kit-frame{height:min(640px,80vh)}
 @media (max-width:760px){.kit-frame{height:720px}}
+.hero-fox{position:absolute;z-index:-1;right:-6%;top:6%;width:min(720px,62vw);opacity:.06;pointer-events:none;transform:rotate(-6deg)}
+@media (max-width:760px){.hero-fox{width:110vw;right:-40%;top:auto;bottom:8%;opacity:.05}}
