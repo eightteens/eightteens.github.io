@@ -48,7 +48,7 @@ const loc = (en, ru, kk) => ({ en, ru, kk: kk ?? ru });
 
 /* ================= UI strings ================= */
 const UI = {
-  nav: { about: loc("About","О нас","Біз туралы"), team: loc("Team","Команда","Команда"), project: loc("Project","Проект","Жоба"), game: loc("Mini-game","Игра","Ойын"), studio: loc("Route Studio","Route Studio","Route Studio"), guide: loc("All about FLL","Всё о FLL","FLL туралы"), kit: loc("Team kit","Форма","Форма"), robot: loc("Robot","Робот","Робот"), season: loc("Season","Сезон","Маусым"), gallery: loc("Gallery","Галерея","Галерея"), shop: loc("Shop","Магазин","Дүкен"), first: loc("FIRST","FIRST","FIRST"), faq: loc("FAQ","Вопросы","Сұрақтар"), reviews: loc("Feedback","Отзывы","Пікірлер"), contact: loc("Contact","Контакты","Байланыс") },
+  nav: { about: loc("About","О нас","Біз туралы"), team: loc("Team","Команда","Команда"), project: loc("Project","Проект","Жоба"), game: loc("Mini-game","Игра","Ойын"), studio: loc("Route Studio","Route Studio","Route Studio"), guide: loc("All about FLL","Всё о FLL","FLL туралы"), kit: loc("Team kit","Форма","Форма"), pit: loc("Pit area","Питзона","Питзона"), robot: loc("Robot","Робот","Робот"), season: loc("Season","Сезон","Маусым"), gallery: loc("Gallery","Галерея","Галерея"), shop: loc("Shop","Магазин","Дүкен"), first: loc("FIRST","FIRST","FIRST"), faq: loc("FAQ","Вопросы","Сұрақтар"), reviews: loc("Feedback","Отзывы","Пікірлер"), contact: loc("Contact","Контакты","Байланыс") },
   writeUs: loc("Write to us","Написать нам","Бізге жазу"),
   heroCta: loc("Our project","Наш проект","Біздің жоба"),
   playGame: loc("Play the mini-game","Сыграть в мини-игру","Шағын ойынды ойнау"),
@@ -255,7 +255,7 @@ function contactsHtml(big){
   if(b.email) out.push(`<button type="button" class="mailpill" data-copymail="${esc(b.email)}">${ICONS.mail}<span class="cl">Email</span><span class="ch">${esc(b.email)}</span><span class="tip">${esc(t(UI.copy))}</span></button>`);
   return `<div class="contacts${big ? " big" : ""}">${out.join("")}</div>`;
 }
-const navItems = () => ["about","team","project","game","studio","guide","robot","season","kit","shop","gallery","first","faq","contact"];
+const navItems = () => ["about","team","project","game","studio","guide","robot","season","kit","pit","shop","gallery","first","faq","contact"];
 const navHref = k => k === "guide" ? "fll.html" : "#" + k;
 // заголовок раздела: номер листа, метка и заголовок слева, пояснение справа
 let secN = 0;
@@ -361,6 +361,14 @@ function kitHtml(){
     ${secHead("kit", t(loc("Our kit in 3D","Наша форма в 3D","Біздің форма 3D")), L("T-shirt, long sleeve and sweatshirt. Pick a teammate or type your own surname, role and number — the print updates on the model.","Футболка, лонгслив и свитшот. Выберите участника или впишите свою фамилию, роль и номер — принт сразу обновится на модели.","Футболка, лонгслив және свитшот. Қатысушыны таңдаңыз немесе тегіңізді, рөліңізді, нөміріңізді жазыңыз — принт модельде бірден жаңарады."))}
     <div class="win" data-cursor="drag">${winBar("eightteens-kit")}<div class="win-body kit-frame">${embed("uniform/index.html", "EightTeens kit 3D", "images/poster-kit.jpg", t(loc("Open 3D kit","Открыть форму в 3D","Форманы 3D-да ашу")))}</div></div>
     <div class="big-cta"><a class="btn btn-sun btn-xl" href="uniform/index.html" target="_blank" rel="noopener">${L("Open full screen","Открыть на весь экран","Толық экранда ашу")} ↗</a></div>
+  </div></section>`;
+}
+function pitHtml(){
+  const L = (en, ru, kk) => esc(t(loc(en, ru, kk)));
+  return `<section class="band" id="pit"><div class="wrap">
+    ${secHead("pit", t(loc("Our pit area in 3D","Наша питзона в 3D","Біздің питзона 3D")), L("This is how our stand looks at Batys FLL: a 3×2 m tent, backdrop, two side banners, an X-banner with the team and a table. Rotate it and switch the views.","Так выглядит наш стенд на Батыс ФЛЛ: шатёр 3×2 м, задник, два боковых баннера, X-баннер с командой и стол. Покрутите модель и переключайте ракурсы.","Батыс FLL-дегі стендіміз осындай: 3×2 м шатыр, артқы баннер, екі бүйір баннер, командасы бар X-баннер және үстел. Модельді бұрап, ракурстарды ауыстырыңыз."))}
+    <div class="win" data-cursor="drag">${winBar("eightteens-pit")}<div class="win-body kit-frame">${embed("pitzone/index.html", "EightTeens pit area 3D", "images/poster-pit.jpg", t(loc("Open 3D pit area","Открыть питзону в 3D","Питзонаны 3D-да ашу")))}</div></div>
+    <div class="big-cta"><a class="btn btn-sun btn-xl" href="pitzone/index.html" target="_blank" rel="noopener">${L("Open full screen","Открыть на весь экран","Толық экранда ашу")} ↗</a></div>
   </div></section>`;
 }
 function projectHtml(){
@@ -527,7 +535,7 @@ function paint(){
   <main id="main"><span id="top"></span>
   ${heroHtml()}
   ${tickerHtml()}
-  ${aboutHtml()}${teamHtml()}${projectHtml()}${gameHtml()}${studioHtml()}${robotHtml()}${kitHtml()}${seasonHtml()}${shopHtml()}${galleryHtml()}${firstHtml()}${faqHtml()}${reviewsHtml()}${contactHtml()}
+  ${aboutHtml()}${teamHtml()}${projectHtml()}${gameHtml()}${studioHtml()}${robotHtml()}${kitHtml()}${pitHtml()}${seasonHtml()}${shopHtml()}${galleryHtml()}${firstHtml()}${faqHtml()}${reviewsHtml()}${contactHtml()}
   </main>
   <footer class="foot"><div class="wrap">
     <div class="foot-word" aria-hidden="true">${esc(D.brand.name)}</div>

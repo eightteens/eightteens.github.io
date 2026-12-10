@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EightTeens — питзона в 3D</title>
+<style>
+  html,body{margin:0;height:100%;background:#dfe4ee;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+  #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  .bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;
+       background:rgba(255,255,255,.92);padding:8px;border-radius:14px;box-shadow:0 6px 24px rgba(14,27,77,.18);max-width:calc(100% - 24px)}
+  .bar button{border:0;background:#eef1fa;color:#0e1b4d;font:600 13px/1 inherit;padding:9px 12px;border-radius:9px;cursor:pointer}
+  .bar button:hover{background:#dde3f7}
+  .bar button.on{background:#1236c0;color:#fff}
+  .info{position:fixed;left:16px;top:14px;background:rgba(255,255,255,.92);border-radius:12px;padding:10px 14px;color:#0e1b4d;
+        box-shadow:0 6px 24px rgba(14,27,77,.14);max-width:340px}
+  .info b{display:block;font-size:15px;margin-bottom:3px}
+  .info span{font-size:12px;color:#4a5680;line-height:1.45}
+  #load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#0e1b4d;font-weight:600;pointer-events:none}
+</style>
+<meta name="description" content="Питзона команды EightTeens в 3D: шатёр, баннеры, X-баннер и стол.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="EightTeens">
+<meta property="og:title" content="Питзона EightTeens в 3D">
+<meta property="og:description" content="Шатёр, задник, боковые баннеры, X-баннер с командой и стол — покрутите со всех сторон.">
+<meta property="og:url" content="https://eightteens.github.io/pitzone/">
+<meta property="og:image" content="https://eightteens.github.io/images/og-pit.jpg?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B35B5">
+<link rel="icon" href="../images/logo-mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+<script src="../pause-offscreen.js"></script>
+<script src="../i18n-dict.js?v=2"></script>
+<script src="../i18n-lite.js?v=1"></script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="load">Загрузка сцены…</div>
+<div class="info"><b>Питзона EightTeens</b><span>Шатёр 3×2 м · задник 3×2 м · два боковых баннера 2×2 м · X-баннер 80×180 см · стол со скатертью. Баннеры на английском. Вращайте мышью или пальцем, колесо — масштаб.</span></div>
+<div class="bar">
+  <button data-v="front">Спереди</button>
+  <button data-v="corner">3/4</button>
+  <button data-v="side">Сбоку</button>
+  <button data-v="back">Сзади</button>
+  <button data-v="top">Сверху</button>
+  <button id="spin" class="on">Вращение</button>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const canvas=document.getElementById('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.0;
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xdfe4ee);
+scene.fog=new THREE.Fog(0xdfe4ee,14,30);
+const pm=new THREE.PMREMGenerator(renderer);
+scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;
+
+const camera=new THREE.PerspectiveCamera(40,1,0.05,100);
+const controls=new OrbitControls(camera,canvas);
+controls.enableDamping=true; controls.target.set(0,1.1,0);
+controls.minDistance=1.5; controls.maxDistance=14; controls.maxPolarAngle=Math.PI*0.495;
+controls.autoRotate=true; controls.autoRotateSpeed=0.8;
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x9aa3b8,0.55));
+const sun=new THREE.DirectionalLight(0xffffff,1.6);
+sun.position.set(4,8,5); sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048); sun.shadow.bias=-0.0004; sun.shadow.normalBias=0.02;
+Object.assign(sun.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:1,far:20});
+scene.add(sun);
+
+const maxAniso=renderer.capabilities.getMaxAnisotropy();
+const loader=new THREE.TextureLoader();
+const tex=(u)=>new Promise(r=>loader.load(u,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=maxAniso;r(t)},undefined,()=>r(null)));
+const img=(u)=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
+
+// ---------- dimensions (metres) ----------
+const W=3, D=2, EAVE=2.05, PEAK=2.78, RIDGE=0.5, LEG=0.04;
+const x0=-W/2, x1=W/2, zb=-D/2, zf=D/2;
+
+// materials
+const BLUE=0x1636c0;
+const alu=new THREE.MeshStandardMaterial({color:0xc9ced8,metalness:0.85,roughness:0.32});
+const aluDark=new THREE.MeshStandardMaterial({color:0x3a3f4a,metalness:0.5,roughness:0.5});
+const fabric=new THREE.MeshStandardMaterial({color:BLUE,roughness:0.82,metalness:0,side:THREE.DoubleSide});
+const floorMat=new THREE.MeshStandardMaterial({color:0xc4c8d0,roughness:0.95});
+
+const shadowAll=(o)=>{o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});return o};
+
+// floor
+const floor=new THREE.Mesh(new THREE.CircleGeometry(16,64),floorMat);
+floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor);
+const grid=new THREE.GridHelper(32,32,0xb3b8c3,0xb3b8c3); grid.position.y=0.001;
+grid.material.transparent=true; grid.material.opacity=0.35; scene.add(grid);
+
+// bar between two points
+function bar(a,b,s,mat){
+  const v=new THREE.Vector3().subVectors(b,a), len=v.length();
+  const m=new THREE.Mesh(new THREE.BoxGeometry(s,len,s),mat);
+  m.position.copy(a).addScaledVector(v,0.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());
+  return m;
+}
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const tent=new THREE.Group(); scene.add(tent);
+
+// legs: outer tube + inner telescopic tube + foot plate
+for(const [x,z] of [[x0,zb],[x1,zb],[x0,zf],[x1,zf]]){
+  tent.add(bar(V(x,0.02,z),V(x,1.25,z),LEG,alu));
+  tent.add(bar(V(x,1.2,z),V(x,EAVE,z),LEG*0.8,alu));
+  const foot=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.012,0.14),aluDark); foot.position.set(x,0.006,z); tent.add(foot);
+  const clip=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.06,0.06),aluDark); clip.position.set(x,1.25,z); tent.add(clip);
+  const top=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.08,0.07),aluDark); top.position.set(x,EAVE-0.02,z); tent.add(top);
+}
+// scissor truss along each side
+function truss(a,b,n){
+  const lo=1.72, hi=EAVE-0.04;
+  for(let i=0;i<n;i++){
+    const p=a.clone().lerp(b,i/n), q=a.clone().lerp(b,(i+1)/n);
+    tent.add(bar(V(p.x,lo,p.z),V(q.x,hi,q.z),0.022,alu));
+    tent.add(bar(V(p.x,hi,p.z),V(q.x,lo,q.z),0.022,alu));
+  }
+}
+truss(V(x0,0,zf),V(x1,0,zf),3); truss(V(x0,0,zb),V(x1,0,zb),3);
+truss(V(x0,0,zb),V(x0,0,zf),2); truss(V(x1,0,zb),V(x1,0,zf),2);
+
+// roof (hip roof with short ridge)
+const ov=0.03, ex0=x0-ov, ex1=x1+ov, ezb=zb-ov, ezf=zf+ov;
+const rA=V(-RIDGE,PEAK,0), rB=V(RIDGE,PEAK,0);
+const E=(x,z)=>V(x,EAVE,z);
+const roofGeo=new THREE.BufferGeometry();
+const tris=[
+  // front slope
+  E(ex0,ezf),E(ex1,ezf),rB, E(ex0,ezf),rB,rA,
+  // back slope
+  E(ex1,ezb),E(ex0,ezb),rA, E(ex1,ezb),rA,rB,
+  // left/right hips
+  E(ex0,ezb),E(ex0,ezf),rA, E(ex1,ezf),E(ex1,ezb),rB,
+];
+roofGeo.setFromPoints(tris); roofGeo.computeVertexNormals();
+const roof=new THREE.Mesh(roofGeo,fabric); tent.add(roof);
+// roof seams
+const seamMat=new THREE.MeshStandardMaterial({color:0x0e2a9e,roughness:0.9});
+for(const [a,b] of [[E(ex0,ezf),rA],[E(ex1,ezf),rB],[E(ex0,ezb),rA],[E(ex1,ezb),rB],[rA,rB]]) tent.add(bar(a,b,0.018,seamMat));
+const peakCap=new THREE.Mesh(new THREE.SphereGeometry(0.035,12,8),aluDark); peakCap.position.set(0,PEAK+0.01,0); tent.add(peakCap);
+
+// ---------- canvas textures (valance, roof logo) ----------
+function canvasTex(w,h,draw){
+  const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h);
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=maxAniso; return t;
+}
+const VAL=0.24;
+function valance(len,cx,cz,rotY,draw){
+  const t=canvasTex(Math.round(len*600),Math.round(VAL*600),draw);
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(len+2*ov,VAL),new THREE.MeshStandardMaterial({map:t,roughness:0.82,side:THREE.DoubleSide}));
+  m.position.set(cx,EAVE-VAL/2+0.005,cz); m.rotation.y=rotY; m.castShadow=true; tent.add(m);
+}
+
+// ---------- banners ----------
+function banner(w,h,map,backColor){
+  const g=new THREE.Group();
+  const front=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map,roughness:0.7}));
+  const back=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({color:backColor??0xe9ebef,roughness:0.9}));
+  back.rotation.y=Math.PI; back.position.z=-0.002;
+  front.castShadow=true; front.receiveShadow=true; back.receiveShadow=true;
+  g.add(front,back);
+  // grommets
+  const gm=new THREE.MeshStandardMaterial({color:0xd8dbe2,metalness:0.9,roughness:0.3});
+  const n=Math.max(2,Math.round(w/0.5));
+  for(let i=0;i<=n;i++) for(const y of [h/2-0.025,-h/2+0.025]){
+    const r=new THREE.Mesh(new THREE.TorusGeometry(0.008,0.003,6,12),gm); r.position.set(-w/2+0.025+(w-0.05)*i/n,y,0.002); g.add(r);
+  }
+  return g;
+}
+
+async function build(){
+  const [tBack,tSide,tSide2,tSpider,iWm,iFox]=await Promise.all([tex('tex/back.jpg'),tex('tex/side.jpg'),tex('tex/side2.jpg'),tex('tex/spider.jpg'),img('tex/wm.png'),img('tex/fox.png')]);
+
+  // valance
+  const drawVal=(big)=>(g,w,h)=>{
+    g.fillStyle='#1636c0'; g.fillRect(0,0,w,h);
+    g.fillStyle='#0e1b4d'; g.fillRect(0,h-10,w,10);
+    // scalloped hem
+    g.fillStyle='#1636c0';
+    const gold='#f2c12e'; g.fillStyle=gold; g.fillRect(0,6,w,4);
+    if(big&&iWm){
+      const fh=h*0.72, fw=fh*(iFox?iFox.width/iFox.height:1);
+      const wh=h*0.5, ww=wh*iWm.width/iWm.height;
+      const tw=fw+24+ww+30+340, sx=(w-tw)/2;
+      if(iFox) g.drawImage(iFox,sx,(h-fh)/2+4,fw,fh);
+      g.drawImage(iWm,sx+fw+24,(h-wh)/2+4,ww,wh);
+      g.fillStyle='#ffffff'; g.font='700 46px Inter, Arial, sans-serif'; g.textBaseline='middle';
+      g.fillText('TEAM #311329',sx+fw+24+ww+30,h/2+6);
+    }else{
+      g.fillStyle='#ffffff'; g.font='800 54px Inter, Arial, sans-serif'; g.textAlign='center'; g.textBaseline='middle';
+      g.fillText('EIGHTTEENS · NIS AKTAU',w/2,h/2+6);
+    }
+  };
+  valance(W,0,ezf+0.001,0,drawVal(true));
+  valance(W,0,ezb-0.001,Math.PI,drawVal(true));
+  valance(D,ex0-0.001,0,-Math.PI/2,drawVal(false));
+  valance(D,ex1+0.001,0,Math.PI/2,drawVal(false));
+
+  // logo on the front roof slope
+  const slopeLen=Math.hypot(PEAK-EAVE,zf);
+  const ang=Math.atan2(PEAK-EAVE,ezf);
+  const logoT=canvasTex(1400,520,(g,w,h)=>{
+    g.clearRect(0,0,w,h);
+    if(iFox){const fh=h*0.86,fw=fh*iFox.width/iFox.height;g.drawImage(iFox,20,(h-fh)/2,fw,fh);
+      if(iWm){const wh=h*0.42,ww=Math.min(w-fw-60,wh*iWm.width/iWm.height);g.drawImage(iWm,fw+50,(h-wh)/2,ww,wh*(ww/(wh*iWm.width/iWm.height)));}}
+  });
+  const logo=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.5*520/1400),new THREE.MeshStandardMaterial({map:logoT,transparent:true,roughness:0.8,depthWrite:false}));
+  const t=0.42; // position along slope from eave
+  const nrm=V(0,ezf,PEAK-EAVE).normalize();
+  logo.position.set(0,EAVE+(PEAK-EAVE)*t,ezf*(1-t)).addScaledVector(nrm,0.008);
+  logo.rotation.x=-(Math.PI/2-ang); tent.add(logo);
+  const logoB=logo.clone(); logoB.position.z=-logo.position.z; logoB.rotation.set(-(Math.PI/2-ang),Math.PI,0,'YXZ'); tent.add(logoB);
+
+  // back wall banner 3×2 m
+  const bb=banner(3,2,tBack); bb.position.set(0,1.03,zb+0.035); tent.add(bb);
+  // side wall banner 2×2 m on the left side
+  const sb=banner(2,2,tSide); sb.position.set(x0+0.035,1.03,0); sb.rotation.y=Math.PI/2; tent.add(sb);
+  // side wall banner 2×2 m on the right side
+  const sb2=banner(2,2,tSide2); sb2.position.set(x1-0.035,1.03,0); sb2.rotation.y=-Math.PI/2; tent.add(sb2);
+  // bungee ties
+  const tie=new THREE.MeshStandardMaterial({color:0x111111,roughness:0.6});
+  for(const y of [0.12,1.03,1.95]) for(const x of [x0,x1]) tent.add(bar(V(x,y,zb),V(x+(x<0?0.03:-0.03),y,zb+0.035),0.008,tie));
+  for(const y of [0.12,1.03,1.95]) for(const z of [zb,zf]) for(const x of [x0,x1]) tent.add(bar(V(x,y,z),V(x+(x<0?0.035:-0.035),y,z+(z<0?0.03:-0.03)),0.008,tie));
+
+  // ---------- X-banner (spider) 80×180, standard X-stand with rear leg ----------
+  const xb=new THREE.Group();
+  const BB=0.03, BT=1.83;
+  const sp=banner(0.8,1.8,tSpider,0xf3f4f7); sp.position.y=(BB+BT)/2; xb.add(sp);
+  const pole=new THREE.MeshStandardMaterial({color:0x16181d,metalness:0.4,roughness:0.45});
+  const hub=V(0,0.72,-0.3);
+  const rod=(pts,r)=>new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,r,8,false),pole);
+  for(const sx of [-1,1]){
+    // upper flexible rods, bowed backwards, to the top corners
+    xb.add(rod([hub,V(sx*0.2,1.22,-0.24),V(sx*0.34,1.62,-0.11),V(sx*0.39,BT-0.01,-0.012)],0.0055));
+    // front legs to the bottom corners
+    xb.add(rod([hub,V(sx*0.2,0.38,-0.16),V(sx*0.4,0.012,-0.02)],0.0065));
+    const foot=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.014,0.024,12),pole); foot.position.set(sx*0.4,0.012,-0.02); xb.add(foot);
+    for(const y of [BT-0.01,BB+0.01]){const h=new THREE.Mesh(new THREE.BoxGeometry(0.018,0.018,0.02),pole);h.position.set(sx*0.39,y,-0.012);xb.add(h)}
+    // stabiliser cord from rear leg to front leg
+    xb.add(bar(V(0,0.16,-0.52),V(sx*0.37,0.06,-0.04),0.002,pole));
+  }
+  // rear support leg
+  xb.add(rod([hub,V(0,0.36,-0.46),V(0,0.012,-0.64)],0.0065));
+  const rf=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.014,0.024,12),pole); rf.position.set(0,0.012,-0.64); xb.add(rf);
+  // hub connector
+  const hb=new THREE.Mesh(new THREE.CylinderGeometry(0.028,0.028,0.06,16),pole); hb.position.copy(hub); hb.rotation.x=Math.PI/2; xb.add(hb);
+  xb.position.set(-1.35,0,zf+0.75); xb.rotation.y=0.35; scene.add(shadowAll(xb));
+
+  // ---------- table with blue tablecloth at the entrance ----------
+  const tw=1.6, td=0.7, th=0.75;
+  const cloth=new THREE.MeshStandardMaterial({color:0x1d4ed8,roughness:0.9,side:THREE.DoubleSide});
+  const table=new THREE.Group();
+  const top=new THREE.Mesh(new THREE.BoxGeometry(tw+0.04,0.012,td+0.04),cloth); top.position.y=th+0.006; table.add(top);
+  // draped skirt with soft folds
+  function skirt(len,drop){
+    const g=new THREE.PlaneGeometry(len,drop,Math.round(len*40),4);
+    const p=g.attributes.position;
+    for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);const k=(drop/2-y)/drop; p.setZ(i,Math.sin(x*22)*0.008*k)}
+    g.computeVertexNormals(); return new THREE.Mesh(g,cloth);
+  }
+  const drop=th-0.02;
+  const sf=skirt(tw+0.04,drop); sf.position.set(0,th-drop/2,td/2+0.02); table.add(sf);
+  const sk=skirt(tw+0.04,drop); sk.position.set(0,th-drop/2,-td/2-0.02); sk.rotation.y=Math.PI; table.add(sk);
+  const sl=skirt(td+0.04,drop); sl.position.set(-tw/2-0.02,th-drop/2,0); sl.rotation.y=-Math.PI/2; table.add(sl);
+  const sr=skirt(td+0.04,drop); sr.position.set(tw/2+0.02,th-drop/2,0); sr.rotation.y=Math.PI/2; table.add(sr);
+  // a few props: sticker packs and badges on the table
+  const paper=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.6});
+  for(let i=0;i<3;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(0.15,0.004*(6-i),0.21),paper);s.position.set(-0.5+i*0.2,th+0.012+0.002*(6-i),0.05);s.rotation.y=(i-1)*0.12;table.add(s)}
+  const badgeM=new THREE.MeshStandardMaterial({color:0x1636c0,metalness:0.3,roughness:0.35});
+  for(let i=0;i<8;i++){const b=new THREE.Mesh(new THREE.CylinderGeometry(0.0185,0.0185,0.008,24),badgeM);b.position.set(0.25+(i%4)*0.06,th+0.017,-0.05+Math.floor(i/4)*0.07);table.add(b)}
+  table.position.set(-0.2,0,zf-0.5); scene.add(shadowAll(table));
+
+  shadowAll(tent);
+  // banners shouldn't block the sun too harshly inside: keep shadows (realistic)
+  document.getElementById('load').remove();
+  window.__ready=true;
+}
+
+// ---------- views ----------
+const VIEWS={
+  front:[0,1.5,6.2], corner:[4.2,2.3,4.8], side:[6.2,1.6,0.2], back:[0,1.8,-6.2], top:[0.01,8.5,0.6]
+};
+const TARGETS={};
+let anim=null;
+function setView(k){
+  const p=VIEWS[k]; if(!p)return;
+  const tgt=TARGETS[k]||[0,1.1,0];
+  anim={t:0,fromP:camera.position.clone(),toP:V(...p),fromT:controls.target.clone(),toT:V(...tgt)};
+  document.querySelectorAll('.bar [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===k));
+}
+window.__setView=(k)=>{setView(k); if(anim){camera.position.copy(anim.toP);controls.target.copy(anim.toT);anim=null}controls.update()};
+document.querySelectorAll('.bar [data-v]').forEach(b=>b.onclick=()=>{setView(b.dataset.v)});
+const spin=document.getElementById('spin');
+spin.onclick=()=>{controls.autoRotate=!controls.autoRotate;spin.classList.toggle('on',controls.autoRotate)};
+window.__spin=(v)=>{controls.autoRotate=v;spin.classList.toggle('on',v)};
+controls.addEventListener('start',()=>{anim=null});
+
+camera.position.set(...VIEWS.corner);
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?55:40;camera.updateProjectionMatrix()}
+addEventListener('resize',resize); resize();
+
+const clock=new THREE.Clock();
+renderer.setAnimationLoop(()=>{
+  const dt=clock.getDelta();
+  if(anim){anim.t=Math.min(1,anim.t+dt*1.6);const e=1-Math.pow(1-anim.t,3);
+    camera.position.lerpVectors(anim.fromP,anim.toP,e);controls.target.lerpVectors(anim.fromT,anim.toT,e);if(anim.t>=1)anim=null}
+  controls.update(); renderer.render(scene,camera);
+});
+build();
+</script>
+</body>
+</html>
